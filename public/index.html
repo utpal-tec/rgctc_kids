@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RGCTC Online CBT Examination Portal</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="logo-badge">RGCTC</div>
+            <div>
+                <h1>Rajiv Gandhi Computer Training Centre</h1>
+                <p>Online CBT Examination Portal</p>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="#" onclick="showSection('home')">Home</a>
+            <div class="dropdown">
+                <button class="dropbtn">Examination ▾</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showSection('cbt-login')">CBT Exam</a>
+                    <a href="#" onclick="showSection('kids-gate')">Kids CBT Exam</a>
+                </div>
+            </div>
+            <a href="#" onclick="showSection('admin-login')">Admin</a>
+            <button class="btn-signup" onclick="showSection('registration')">Sign Up / Registration</button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. HOME -->
+        <section id="home" class="page-section active">
+            <div class="hero-card">
+                <span class="pill">Welcome • Online Examination System</span>
+                <h2>Professional Computer-Based Test (CBT) Portal</h2>
+                <p>Take course assessments and kids module examinations in one place. Register first, log in with your
+                    credentials, and complete your CBT test securely.</p>
+                <div class="hero-actions">
+                    <button class="btn-primary" onclick="showSection('cbt-login')">Start CBT Exam</button>
+                    <button class="btn-secondary" onclick="showSection('kids-gate')">Kids CBT Exam</button>
+                    <button class="btn-outline" onclick="showSection('registration')">New Registration</button>
+                </div>
+            </div>
+
+            <div class="course-grid">
+                <div class="info-card">
+                    <h3>AI</h3>
+                    <p>Artificial Intelligence Fundamentals</p><span class="tag">1 Hour</span>
+                </div>
+                <div class="info-card">
+                    <h3>DOAP</h3>
+                    <p>OS, MS-Office, Internet, DTP, Tally GST, Hardware, Front Office</p><span class="tag">2
+                        Hours</span>
+                </div>
+                <div class="info-card">
+                    <h3>CCA</h3>
+                    <p>Fundamentals, DOS/Windows, MS-Office, Internet</p><span class="tag">1h 30m</span>
+                </div>
+                <div class="info-card">
+                    <h3>DCA</h3>
+                    <p>Fundamentals, OS, MS-Office, Internet, HTML</p><span class="tag">1h 30m</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. REGISTRATION -->
+        <section id="registration" class="page-section">
+            <div class="form-card">
+                <h2>Student Registration Form</h2>
+                <p class="subtitle">Select your section and submit accurate details to register.</p>
+
+                <div class="toggle-tabs">
+                    <button id="tab-course-reg" class="tab-btn active" onclick="switchRegTab('course')">Course
+                        Section</button>
+                    <button id="tab-kids-reg" class="tab-btn" onclick="switchRegTab('kids')">Kids Registration
+                        Section</button>
+                </div>
+
+                <form id="course-reg-form" onsubmit="submitCourseReg(event)">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="reg-name" required placeholder="Enter full name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Father's Name</label>
+                        <input type="text" id="reg-father" required placeholder="Enter father's name" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select id="reg-course" required>
+                                <option value="">-- Select Course --</option>
+                                <option value="AI">AI</option>
+                                <option value="DOAP">DOAP (2 Hours)</option>
+                                <option value="CCA">CCA (1h 30m)</option>
+                                <option value="DCA">DCA (1h 30m)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="reg-dob" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Complete Registration</button>
+                </form>
+
+                <form id="kids-reg-form" style="display:none;" onsubmit="submitKidsReg(event)">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="kids-reg-name" required placeholder="Enter student name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" id="kids-reg-roll" required placeholder="e.g. K-101" />
+                    </div>
+                    <div class="form-group">
+                        <label>Module</label>
+                        <select id="kids-reg-module" required></select>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Complete Kids Registration</button>
+                </form>
+                <div id="reg-msg" class="alert-box" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 3. COURSE CBT LOGIN -->
+        <section id="cbt-login" class="page-section">
+            <div class="form-card small-card">
+                <h2>CBT Exam Login</h2>
+                <p class="subtitle">Login using your Registration Number and Date of Birth (password).</p>
+                <form onsubmit="verifyCourseLogin(event)">
+                    <div class="form-group">
+                        <label>Registration Number</label>
+                        <input type="text" id="cbt-reg-no" required placeholder="e.g. RGCTC-26-123456" />
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth (Password)</label>
+                        <input type="date" id="cbt-dob" required />
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Verify &amp; Continue</button>
+                </form>
+                <div id="cbt-login-err" class="alert-box error" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 3B. STEP 1: CANDIDATE VERIFICATION -->
+        <section id="cbt-verify" class="page-section">
+            <div class="form-card">
+                <span class="step-badge">Step 1 of 2</span>
+                <h2 id="verify-heading">Candidate Verification</h2>
+                <p class="subtitle">Please verify your details before proceeding to the examination rules.</p>
+                <div class="verify-box" id="verify-details-box"></div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="verify-check" />
+                    <span>I confirm that my details shown above are correct.</span>
+                </label>
+                <div class="cbt-controls">
+                    <button class="btn-outline" onclick="cancelVerificationBack()">Back</button>
+                    <button class="btn-primary" onclick="goToExamRules()">Next →</button>
+                </div>
+                <div id="verify-err" class="alert-box error" style="display:none;">Please check the confirmation box
+                    first.</div>
+            </div>
+        </section>
+
+        <!-- 3C. STEP 2: COLORFUL RULES & REGULATIONS -->
+        <section id="cbt-rules" class="page-section">
+            <div class="rules-showcase">
+                <div class="rules-banner">
+                    <span class="step-badge light">Step 2 of 2</span>
+                    <h2>Exam Rules &amp; Regulations</h2>
+                    <p>Read every guideline carefully before entering the CBT examination hall.</p>
+                    <div class="marking-pill">✓ No Negative Marking — Every Correct Answer Counts!</div>
+                </div>
+
+                <div class="rules-cards-grid">
+                    <div class="rule-tile green">
+                        <h4>Palette Color Guide</h4>
+                        <div class="color-guide-list">
+                            <div><span class="dot answered"></span> <strong>Green:</strong> Answered Question</div>
+                            <div><span class="dot current"></span> <strong>Blue:</strong> Current Active Question</div>
+                            <div><span class="dot unvisited"></span> <strong>Grey:</strong> Not Answered / Visited</div>
+                        </div>
+                    </div>
+
+                    <div class="rule-tile amber">
+                        <h4>Time &amp; Navigation</h4>
+                        <ul>
+                            <li>Timer starts immediately when you click <strong>Start Exam</strong>.</li>
+                            <li>Use <strong>Previous</strong>, <strong>Clear Response</strong>, or <strong>Save &amp;
+                                    Next</strong>.</li>
+                            <li>On timer expiry, your test auto-submits.</li>
+                        </ul>
+                    </div>
+
+                    <div class="rule-tile purple">
+                        <h4>Exam Discipline</h4>
+                        <ul>
+                            <li>Do not refresh, reload, or close the browser tab.</li>
+                            <li>No negative marking for wrong answers.</li>
+                            <li>Score is hidden after submission; only confirmation is shown.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <label class="checkbox-row rules-agree">
+                    <input type="checkbox" id="rules-check" />
+                    <span>I have read and understood all rules, color guides, and instructions.</span>
+                </label>
+
+                <div class="cbt-controls">
+                    <button class="btn-outline" onclick="showSection('cbt-verify')">← Previous</button>
+                    <button class="btn-primary" onclick="launchExamFromRules()">Start Exam / Next →</button>
+                </div>
+                <div id="rules-err" class="alert-box error" style="display:none;">Please check the rules confirmation
+                    box first.</div>
+            </div>
+        </section>
+
+        <!-- 4. KIDS PASSWORD GATE -->
+        <section id="kids-gate" class="page-section">
+            <div class="form-card small-card">
+                <h2>Kids CBT Exam Access</h2>
+                <p class="subtitle">Enter the access password to open the Kids CBT section.</p>
+                <form onsubmit="verifyKidsPassword(event)">
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="kids-pass-input" required placeholder="Enter password" />
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Continue</button>
+                </form>
+                <div id="kids-pass-err" class="alert-box error" style="display:none;">Invalid password!</div>
+            </div>
+        </section>
+
+        <!-- 5. KIDS STUDENT LOGIN -->
+        <section id="kids-login" class="page-section">
+            <div class="form-card small-card">
+                <h2>Kids Student Login</h2>
+                <p class="subtitle">Enter your name and roll number to verify your details and module.</p>
+                <form onsubmit="verifyKidsLogin(event)">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="kids-login-name" required placeholder="Enter student name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" id="kids-login-roll" required placeholder="Enter roll number" />
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Verify &amp; Continue</button>
+                </form>
+                <div id="kids-login-err" class="alert-box error" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 6. CBT EXAM INTERFACE -->
+        <section id="exam-screen" class="page-section">
+            <div class="cbt-header">
+                <div>
+                    <h3 id="exam-title">Course Exam</h3>
+                    <p id="exam-student-info">Student Name</p>
+                </div>
+                <div class="timer-box">
+                    <span>Time Remaining</span>
+                    <strong id="exam-timer">00:00:00</strong>
+                </div>
+            </div>
+
+            <div class="cbt-layout">
+                <div class="cbt-question-area">
+                    <div class="q-meta">
+                        <span id="q-number">Question 1 of 10</span>
+                        <span id="q-topic" class="topic-badge">Topic</span>
+                    </div>
+                    <h3 id="q-text" class="question-text">Loading question...</h3>
+                    <div id="q-options" class="options-list"></div>
+
+                    <div class="cbt-controls">
+                        <button class="btn-outline" onclick="prevQuestion()">← Previous</button>
+                        <button class="btn-secondary" onclick="clearResponse()">Clear Response</button>
+                        <button class="btn-primary" onclick="nextQuestion()">Save &amp; Next →</button>
+                        <button class="btn-danger" onclick="submitExam()">Submit Exam</button>
+                    </div>
+                </div>
+
+                <aside class="cbt-palette">
+                    <h4>Question Palette</h4>
+                    <div id="palette-grid" class="palette-grid"></div>
+                    <div class="palette-legend">
+                        <div><span class="dot answered"></span> Answered</div>
+                        <div><span class="dot current"></span> Current</div>
+                        <div><span class="dot unvisited"></span> Not Answered</div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 7. EXAM SUBMITTED SUCCESS -->
+        <section id="exam-success" class="page-section">
+            <div class="form-card small-card success-card">
+                <div class="check-circle">✓</div>
+                <h2>Exam Submitted Successfully!</h2>
+                <p>Your examination has been recorded. Thank you.</p>
+                <button class="btn-primary" onclick="showSection('home')">Return to Home</button>
+            </div>
+        </section>
+
+        <!-- 8. ADMIN LOGIN -->
+        <section id="admin-login" class="page-section">
+            <div class="form-card small-card">
+                <h2>Admin Panel Login</h2>
+                <form onsubmit="adminLogin(event)">
+                    <div class="form-group">
+                        <label>User ID</label>
+                        <input type="text" id="admin-user" required placeholder="Enter admin User ID" />
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="admin-pass" required placeholder="Enter admin password" />
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Login</button>
+                </form>
+                <div id="admin-login-err" class="alert-box error" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 9. ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="page-section">
+            <div class="admin-topbar">
+                <h2>Admin Dashboard</h2>
+                <div class="admin-actions">
+                    <button class="btn-secondary" onclick="loadAdminDashboardData()">↻ Refresh Data</button>
+                    <button class="btn-outline" onclick="adminLogout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="toggle-tabs">
+                <button id="admin-main-course" class="tab-btn active"
+                    onclick="switchAdminMainTab('course')">Course</button>
+                <button id="admin-main-kids" class="tab-btn" onclick="switchAdminMainTab('kids')">Kids</button>
+                <button id="admin-main-mods" class="tab-btn" onclick="switchAdminMainTab('mods')">Kids Modules &amp;
+                    Questions</button>
+            </div>
+
+            <div id="admin-course-section" class="admin-panel-card">
+                <div class="sub-tabs">
+                    <button id="course-sub-reg" class="sub-tab-btn active" onclick="switchCourseSubTab('reg')">Course
+                        Registrations</button>
+                    <button id="course-sub-exams" class="sub-tab-btn" onclick="switchCourseSubTab('exams')">Course Exams
+                        (Started &amp; Completed)</button>
+                </div>
+
+                <div id="course-reg-panel" class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reg No</th>
+                                <th>Name</th>
+                                <th>Father's Name</th>
+                                <th>Course</th>
+                                <th>DOB</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-course-reg-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="course-exams-panel" class="table-wrap" style="display:none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reg No</th>
+                                <th>Name</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Started / Submitted</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-course-exams-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-kids-section" class="admin-panel-card" style="display:none;">
+                <div class="sub-tabs">
+                    <button id="kids-sub-reg" class="sub-tab-btn active" onclick="switchKidsSubTab('reg')">Kids
+                        Registrations</button>
+                    <button id="kids-sub-exams" class="sub-tab-btn" onclick="switchKidsSubTab('exams')">Kids Exams
+                        (Started &amp; Completed)</button>
+                </div>
+
+                <div id="kids-reg-panel" class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Module</th>
+                                <th>Registered At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-kids-reg-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="kids-exams-panel" class="table-wrap" style="display:none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Module</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Started / Submitted</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-kids-exams-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-kids-tab" class="admin-panel-card" style="display:none;">
+                <div class="form-row">
+                    <form class="sub-card" onsubmit="addKidsModule(event)">
+                        <h3>Add New Kids Module</h3>
+                        <div class="form-group">
+                            <label>Module Name</label>
+                            <input type="text" id="new-mod-name" placeholder="e.g. MODULE 4" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (Minutes)</label>
+                            <input type="number" id="new-mod-time" value="60" min="1" required />
+                        </div>
+                        <button type="submit" class="btn-primary">Add Module</button>
+                    </form>
+
+                    <form class="sub-card" onsubmit="addKidsQuestion(event)">
+                        <h3>Add Question to Module</h3>
+                        <div class="form-group">
+                            <label>Select Module</label>
+                            <select id="admin-q-module" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Question</label>
+                            <input type="text" id="admin-q-text" placeholder="Enter question" required />
+                        </div>
+                        <div class="form-row">
+                            <input type="text" id="admin-opt-0" placeholder="Option A" required />
+                            <input type="text" id="admin-opt-1" placeholder="Option B" required />
+                        </div>
+                        <div class="form-row">
+                            <input type="text" id="admin-opt-2" placeholder="Option C" required />
+                            <input type="text" id="admin-opt-3" placeholder="Option D" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Correct Answer</label>
+                            <select id="admin-q-ans">
+                                <option value="0">Option A</option>
+                                <option value="1">Option B</option>
+                                <option value="2">Option C</option>
+                                <option value="3">Option D</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Question</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- REGISTRATION POPUP MODAL -->
+    <div id="reg-popup-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card">
+            <h3>Registration Successful!</h3>
+            <p class="modal-label">Registration Number</p>
+            <div id="popup-reg-no" class="popup-reg-box">-</div>
+            <p class="modal-pass-text">Password: <strong>Your Date of Birth</strong></p>
+            <button type="button" class="btn-primary full-width" onclick="closeRegPopupAndGoCbt()">OK</button>
+        </div>
+    </div>
+
+    <!-- EXAM SUBMIT CONFIRMATION POPUP MODAL -->
+    <div id="submit-confirm-modal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card">
+            <h3>Submit Exam Confirmation</h3>
+            <p class="modal-label">Please review your exam summary before final submission:</p>
+            <div class="verify-box summary-box">
+                <p><strong>Total Questions:</strong> <span id="sum-total">0</span></p>
+                <p class="sum-answered"><strong>Answered:</strong> <span id="sum-answered">0</span></p>
+                <p class="sum-unanswered"><strong>Unanswered (Remaining):</strong> <span id="sum-unanswered">0</span>
+                </p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-outline" onclick="closeSubmitModal()">Cancel</button>
+                <button type="button" class="btn-primary" onclick="confirmFinalSubmit()">OK, Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
