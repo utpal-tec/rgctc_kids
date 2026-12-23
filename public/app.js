@@ -20,6 +20,15 @@ let currentExam = {
     isSubmitting: false
 };
 
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function toUpperInput(value) {
     return String(value || '').trim().toUpperCase();
 }
@@ -148,8 +157,8 @@ async function loadKidsModuleDropdowns() {
     const names = Object.keys(mods);
     const regSelect = document.getElementById('kids-reg-module');
     const adminSelect = document.getElementById('admin-q-module');
-    if (regSelect) regSelect.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-    if (adminSelect) adminSelect.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+    if (regSelect) regSelect.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    if (adminSelect) adminSelect.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
 }
 
 async function submitCourseReg(e) {
@@ -287,19 +296,19 @@ function renderVerificationScreen() {
         const s = pendingExamCandidate.data;
         heading.textContent = 'Course Candidate Verification';
         box.innerHTML = `
-      <p><strong>Student Name:</strong> ${toUpperInput(s.name)}</p>
-      <p><strong>Father's Name:</strong> ${toUpperInput(s.fatherName) || '-'}</p>
-      <p><strong>Registration Number:</strong> ${toUpperInput(s.regNo)}</p>
-      <p><strong>Date of Birth:</strong> ${s.dob}</p>
-      <p><strong>Course:</strong> ${toUpperInput(s.course)}</p>
+      <p><strong>Student Name:</strong> ${escapeHtml(toUpperInput(s.name))}</p>
+      <p><strong>Father's Name:</strong> ${escapeHtml(toUpperInput(s.fatherName) || '-')}</p>
+      <p><strong>Registration Number:</strong> ${escapeHtml(toUpperInput(s.regNo))}</p>
+      <p><strong>Date of Birth:</strong> ${escapeHtml(s.dob)}</p>
+      <p><strong>Course:</strong> ${escapeHtml(toUpperInput(s.course))}</p>
     `;
     } else {
         const s = pendingExamCandidate.data;
         heading.textContent = 'Kids Candidate Verification';
         box.innerHTML = `
-      <p><strong>Student Name:</strong> ${toUpperInput(s.name)}</p>
-      <p><strong>Roll Number:</strong> ${toUpperInput(s.rollNo)}</p>
-      <p><strong>Assigned Module:</strong> ${s.moduleName}</p>
+      <p><strong>Student Name:</strong> ${escapeHtml(toUpperInput(s.name))}</p>
+      <p><strong>Roll Number:</strong> ${escapeHtml(toUpperInput(s.rollNo))}</p>
+      <p><strong>Assigned Module:</strong> ${escapeHtml(s.moduleName)}</p>
     `;
     }
     showSection('cbt-verify');
@@ -539,7 +548,7 @@ function renderQuestion() {
             (opt, idx) => `
     <label class="option-item">
       <input type="radio" name="ans" value="${idx}" ${currentExam.answers[key] === idx ? 'checked' : ''} onchange="saveAnswer(${idx})" />
-      <span>${opt}</span>
+      <span>${escapeHtml(opt)}</span>
     </label>
   `
         )
@@ -687,9 +696,7 @@ function adminLogout() {
 
 function renderExamRow(e, idField) {
     const isDone = e.status === 'Completed';
-    const attemptedDisplay = isDone
-        ? (e.attemptedCount ?? 0)
-        : (e.attemptedCount ?? 0);
+    const attemptedDisplay = e.attemptedCount ?? 0;
     const notAttemptedDisplay = isDone
         ? (e.unansweredCount ?? Math.max(0, (e.total || 0) - (e.attemptedCount || 0)))
         : '-';
@@ -699,17 +706,17 @@ function renderExamRow(e, idField) {
 
     return `
       <tr>
-        <td><strong>${toUpperInput(e[idField] || e.meta) || '-'}</strong></td>
-        <td>${toUpperInput(e.name)}</td>
-        <td>${e.courseOrModule}</td>
-        <td><span class="status-pill ${isDone ? 'done' : 'started'}">${e.status}</span></td>
+        <td><strong>${escapeHtml(toUpperInput(e[idField] || e.meta) || '-')}</strong></td>
+        <td>${escapeHtml(toUpperInput(e.name))}</td>
+        <td>${escapeHtml(e.courseOrModule)}</td>
+        <td><span class="status-pill ${isDone ? 'done' : 'started'}">${escapeHtml(e.status)}</span></td>
         <td>${scoreDisplay}</td>
         <td>${attemptedDisplay}</td>
         <td>${notAttemptedDisplay}</td>
         <td>${correctDisplay}</td>
         <td>${wrongDisplay}</td>
-        <td>${new Date(e.submittedAt || e.startedAt).toLocaleString()}</td>
-        <td><button class="btn-danger" onclick="deleteExamAttempt('${e._id}')">Delete</button></td>
+        <td>${escapeHtml(new Date(e.submittedAt || e.startedAt).toLocaleString())}</td>
+        <td><button class="btn-danger" onclick="deleteExamAttempt('${escapeHtml(e._id)}')">Delete</button></td>
       </tr>
     `;
 }
@@ -730,12 +737,12 @@ async function loadAdminDashboardData() {
             .map(
                 r => `
       <tr>
-        <td><strong>${toUpperInput(r.regNo) || '-'}</strong></td>
-        <td>${toUpperInput(r.name)}</td>
-        <td>${toUpperInput(r.fatherName) || '-'}</td>
-        <td>${toUpperInput(r.course)}</td>
-        <td>${r.dob || '-'}</td>
-        <td><button class="btn-danger" onclick="deleteRegistration('${r._id}')">Delete</button></td>
+        <td><strong>${escapeHtml(toUpperInput(r.regNo) || '-')}</strong></td>
+        <td>${escapeHtml(toUpperInput(r.name))}</td>
+        <td>${escapeHtml(toUpperInput(r.fatherName) || '-')}</td>
+        <td>${escapeHtml(toUpperInput(r.course))}</td>
+        <td>${escapeHtml(r.dob || '-')}</td>
+        <td><button class="btn-danger" onclick="deleteRegistration('${escapeHtml(r._id)}')">Delete</button></td>
       </tr>
     `
             )
@@ -751,11 +758,11 @@ async function loadAdminDashboardData() {
             .map(
                 r => `
       <tr>
-        <td><strong>${toUpperInput(r.rollNo) || '-'}</strong></td>
-        <td>${toUpperInput(r.name)}</td>
-        <td>${r.moduleName}</td>
-        <td>${new Date(r.createdAt).toLocaleDateString()}</td>
-        <td><button class="btn-danger" onclick="deleteRegistration('${r._id}')">Delete</button></td>
+        <td><strong>${escapeHtml(toUpperInput(r.rollNo) || '-')}</strong></td>
+        <td>${escapeHtml(toUpperInput(r.name))}</td>
+        <td>${escapeHtml(r.moduleName)}</td>
+        <td>${escapeHtml(new Date(r.createdAt).toLocaleDateString())}</td>
+        <td><button class="btn-danger" onclick="deleteRegistration('${escapeHtml(r._id)}')">Delete</button></td>
       </tr>
     `
             )
