@@ -327,162 +327,111 @@ const QUESTION_BANK = {
         "MODULE 2": {
             durationMinutes: 60,
             questions: [
-                { q: "কম্পিউটারের মস্তিষ্ক কাকে বলা হয়?", options: ["Monitor", "Keyboard", "CPU", "Mouse"], ans: 2 },
-                { q: "কম্পিউটারের সম্পূর্ণ নামের প্রচলিত সংক্ষিপ্ত রূপ CPU কী?", options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing User"], ans: 0 },
-                { q: "নিচের কোনটি আউটপুট ডিভাইস?", options: ["Mouse", "Scanner", "Keyboard", "Monitor"], ans: 3 },
-                { q: "কম্পিউটারের অস্থায়ী মেমোরি কোনটি?", options: ["ROM", "RAM", "Hard Disk", "DVD"], ans: 1 },
-                { q: "নিচের কোনটি স্থায়ী মেমোরি?", options: ["RAM", "Cache", "ROM", "Register"], ans: 2 },
-                { q: "কম্পিউটারের মাধ্যমে কোন ধরনের কাজ করা যায়?", options: ["হিসাব করা", "তথ্য সংরক্ষণ", "ছবি আঁকা", "উপরের সবকটি"], ans: 3 },
-                { q: "নিচের কোনটি স্টোরেজ ডিভাইস?", options: ["Pen Drive", "Mouse", "Monitor", "Keyboard"], ans: 0 },
-                { q: "কম্পিউটার কোন ভাষায় সরাসরি কাজ করে?", options: ["বাংলা", "ইংরেজি", "বাইনারি", "হিন্দি"], ans: 2 },
-                { q: "নিচের কোনটি Operating System?", options: ["MS Word", "Windows", "MS Excel", "PowerPoint"], ans: 1 },
-                { q: "কম্পিউটারের পর্দায় ছোট ছোট ছবির মতো চিহ্নকে কী বলে?", options: ["Icon", "Folder", "File", "Window"], ans: 0 },
-                { q: "কোনো ফাইল মুছে ফেলতে সাধারণত কোন কী ব্যবহার করা হয়?", options: ["Enter", "Shift", "Delete", "Caps Lock"], ans: 2 },
-                { q: "Recycle Bin-এর কাজ কী?", options: ["গান চালানো", "মুছে ফেলা ফাইল সাময়িকভাবে রাখা", "ইন্টারনেট চালানো", "ছবি আঁকা"], ans: 1 },
-                { q: "কম্পিউটার বন্ধ করার সঠিক পদ্ধতি কোনটি?", options: ["Restart", "Shutdown", "Refresh", "Rename"], ans: 1 },
-                { q: "নতুন Folder তৈরি করার জন্য কোনটি ব্যবহার করা হয়?", options: ["New Folder", "Delete", "Copy", "Paste"], ans: 0 },
-                { q: "MS Word মূলত কী কাজে ব্যবহৃত হয়?", options: ["ছবি তোলা", "লেখালেখি ও ডকুমেন্ট তৈরি", "গান শোনা", "ভিডিও দেখা"], ans: 1 },
-                { q: "MS Excel মূলত কী কাজে ব্যবহৃত হয়?", options: ["গান তৈরি", "হিসাব-নিকাশ ও তথ্য বিশ্লেষণ", "ছবি দেখা", "ভিডিও সম্পাদনা"], ans: 1 },
-                { q: "MS Excel ফাইলের আধুনিক Extension কোনটি?", options: [".docx", ".xlsx", ".pptx", ".txt"], ans: 1 },
-                { q: "MS PowerPoint কী কাজে ব্যবহৃত হয়?", options: ["Presentation তৈরি", "হিসাব করা", "চিঠি লেখা", "ফাইল মুছে ফেলা"], ans: 0 },
-                { q: "PowerPoint ফাইলের আধুনিক Extension কোনটি?", options: [".docx", ".xlsx", ".pptx", ".mp3"], ans: 2 },
-                { q: "Internet কী?", options: ["একটি কম্পিউটার", "বিশ্বব্যাপী কম্পিউটার নেটওয়ার্ক", "একটি প্রিন্টার", "একটি সফটওয়্যার"], ans: 1 },
-                { q: "নিচের কোনটি Search Engine?", options: ["Google", "Windows", "PowerPoint", "Linux"], ans: 0 },
-                { q: "কম্পিউটারের প্রধান দুটি অংশ কী কী?", options: ["Hardware ও Software", "Mouse ও Keyboard", "RAM ও ROM", "Monitor ও Printer"], ans: 0 },
-                { q: "কম্পিউটারের যেসব অংশ স্পর্শ করা যায়, সেগুলিকে কী বলে?", options: ["Software", "Hardware", "Program", "Data"], ans: 1 },
-                { q: "কম্পিউটারের যেসব নির্দেশ বা প্রোগ্রাম দিয়ে কাজ করা হয়, সেগুলিকে কী বলে?", options: ["Hardware", "Software", "Monitor", "CPU"], ans: 1 },
-                { q: "ALU-এর সম্পূর্ণ নাম কী?", options: ["Arithmetic Logic Unit", "Automatic Logic Unit", "Advanced Link Unit", "Arithmetic Local Unit"], ans: 0 },
-                { q: "কম্পিউটারে গাণিতিক ও যৌক্তিক কাজ করে কোন অংশ?", options: ["CU", "ALU", "Monitor", "Keyboard"], ans: 1 },
-                { q: "UPS-এর প্রধান কাজ কী?", options: ["ছবি প্রিন্ট করা", "বিদ্যুৎ চলে গেলে সাময়িক বিদ্যুৎ সরবরাহ করা", "ইন্টারনেট চালানো", "শব্দ রেকর্ড করা"], ans: 1 },
-                { q: "নিচের কোনটি Optical Storage Device?", options: ["CD", "RAM", "Keyboard", "Mouse"], ans: 0 },
-                { q: "নিচের কোনটি Pointing Device?", options: ["Printer", "Mouse", "Speaker", "Monitor"], ans: 1 },
-                { q: "Scanner-এর কাজ কী?", options: ["কাগজের লেখা বা ছবি ডিজিটাল রূপে নেওয়া", "গান শোনানো", "হিসাব করা", "ভিডিও চালানো"], ans: 0 },
-                { q: "GUI-এর সম্পূর্ণ নাম কী?", options: ["Graphical User Interface", "General User Internet", "Graphic Utility Information", "General Unit Interface"], ans: 0 },
-                { q: "GUI-তে কাজ করার জন্য সাধারণত কোনটি ব্যবহার করা হয়?", options: ["Mouse", "Printer", "Speaker", "Microphone"], ans: 0 },
-                { q: "কম্পিউটারে কোনো ফাইল এক স্থান থেকে অন্য স্থানে নেওয়ার জন্য কোন Command ব্যবহার করা হয়?", options: ["Copy", "Cut", "Print", "Save"], ans: 1 },
-                { q: "Copy করা ফাইল বা লেখা বসানোর জন্য কোন Command ব্যবহার করা হয়?", options: ["Paste", "Delete", "Rename", "Close"], ans: 0 },
-                { q: "Undo করার Shortcut Key কোনটি?", options: ["Ctrl + Y", "Ctrl + Z", "Ctrl + U", "Ctrl + A"], ans: 1 },
-                { q: "কোনো Window ছোট করে Taskbar-এ রাখাকে কী বলে?", options: ["Maximize", "Minimize", "Close", "Restore"], ans: 1 },
-                { q: "কম্পিউটারের পর্দার নিচের দিকে থাকা Bar-কে কী বলে?", options: ["Menu Bar", "Title Bar", "Taskbar", "Status Bar"], ans: 2 },
-                { q: "কম্পিউটারের Desktop-এ থাকা ছোট ছবির মতো চিহ্নগুলি কী নির্দেশ করে?", options: ["Icon", "Paragraph", "Formula", "Cell"], ans: 0 },
-                { q: "MS Word-এ কোনো লেখাকে মাঝখানে সাজানোর Alignment কোনটি?", options: ["Left", "Right", "Center", "Justify"], ans: 2 },
-                { q: "MS Word-এ বানান পরীক্ষা করার জন্য কোন Function Key ব্যবহৃত হয়?", options: ["F1", "F5", "F7", "F12"], ans: 2 },
-                { q: "MS Word-এ পৃষ্ঠার চারপাশের ফাঁকা জায়গাকে কী বলে?", options: ["Margin", "Border", "Header", "Footer"], ans: 0 },
-                { q: "MS Excel-এ Column সাধারণত কী দ্বারা চিহ্নিত হয়?", options: ["সংখ্যা", "ইংরেজি অক্ষর", "চিহ্ন", "রং"], ans: 1 },
-                { q: "Excel-এ সর্বোচ্চ মান নির্ণয়ের জন্য কোন Function ব্যবহৃত হয়?", options: ["MIN()", "MAX()", "SUM()", "AVERAGE()"], ans: 1 },
-                { q: "Excel-এ একটি Cell-এর ঠিকানা কোনটি?", options: ["AB", "12", "A1", "ABC"], ans: 2 },
-                { q: "PowerPoint-এ Slide Show শুরু করার Shortcut Key কোনটি?", options: ["F2", "F5", "F7", "F12"], ans: 1 },
-                { q: "PowerPoint-এ একটি Slide থেকে অন্য Slide-এ যাওয়ার সময় ব্যবহৃত বিশেষ প্রভাবকে কী বলে?", options: ["Animation", "Transition", "Formatting", "Alignment"], ans: 1 },
-                { q: "নিচের কোনটি Video Conferencing-এর উদাহরণ?", options: ["Google Meet", "MS Paint", "Notepad", "Calculator"], ans: 0 },
-                { q: "ইন্টারনেটে কোনো ফাইল নিজের ডিভাইসে নেওয়াকে কী বলে?", options: ["Upload", "Download", "Delete", "Search"], ans: 1 },
-                { q: "নিজের ডিভাইস থেকে ইন্টারনেটে কোনো ফাইল পাঠানোকে কী বলে?", options: ["Download", "Upload", "Browse", "Refresh"], ans: 1 },
-                { q: "কম্পিউটারকে ভাইরাস থেকে রক্ষা করতে কোন Software ব্যবহার করা হয়?", options: ["Antivirus", "MS Word", "PowerPoint", "Calculator"], ans: 0 }
+                { q: "প্রথম ইলেকট্রনিক সাধারণ উদ্দেশ্যের কম্পিউটার কোনটি?", options: ["UNIVAC", "ENIAC", "EDSAC", "MARK-I"], ans: 1 },
+                { q: "অ্যাবাকাস (Abacus) মূলত কীসের জন্য ব্যবহৃত হতো?", options: ["ছবি আঁকা", "গণনা করা", "গান শোনা", "টাইপ করা"], ans: 1 },
+                { q: "ভ্যাকিউম টিউব কোন প্রজন্মের কম্পিউটারে ব্যবহৃত হতো?", options: ["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ"], ans: 0 },
+                { q: "মাইক্রোপ্রসেসর কোন প্রজন্মের কম্পিউটারে আসে?", options: ["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ"], ans: 3 },
+                { q: "CPU-এর সবচেয়ে দ্রুতগতির মেমোরি কোনটি?", options: ["Hard Disk", "Pen Drive", "Cache Memory", "DVD"], ans: 2 },
+                { q: "কম্পিউটারের বিভিন্ন অংশের মধ্যে সংকেত নিয়ন্ত্রণ করে কোনটি?", options: ["ALU", "Control Unit", "RAM", "Monitor"], ans: 1 },
+                { q: "নিচের কোনটি ইনপুট ডিভাইস নয়?", options: ["Keyboard", "Mouse", "Scanner", "Plotter"], ans: 3 },
+                { q: "মাদারবোর্ডের কাজ কী?", options: ["ইন্টারনেট চালানো", "সব যন্ত্রাংশ যুক্ত করা", "ফাইল সেভ করা", "প্রিন্ট করা"], ans: 1 },
+                { q: "নিচের কোনটি সিস্টেম সফটওয়্যার?", options: ["MS Word", "Paint", "Windows", "Tally"], ans: 2 },
+                { q: "সেকেন্ডারি স্টোরেজ ডিভাইসের উদাহরণ কোনটি?", options: ["Register", "Cache", "SSD", "SRAM"], ans: 2 },
+                { q: "প্যাসকেলাইন (Pascaline) কে তৈরি করেন?", options: ["ব্লেজ প্যাসকেল", "হারমান হলরিথ", "চার্লস ব্যাবেজ", "বিল গেটস"], ans: 0 },
+                { q: "হার্ডওয়্যার বলতে কী বোঝায়?", options: ["প্রোগ্রাম কোড", "ছোঁয়া যায় এমন যন্ত্রাংশ", "ফাইল ফরম্যাট", "ওয়েবসাইট"], ans: 1 },
+                { q: "নিচের কোনটি অপটিক্যাল স্টোরেজ?", options: ["HDD", "DVD", "NVMe", "RAM"], ans: 1 },
+                { q: "পাঞ্চ কার্ডের ধারণার সঙ্গে কার নাম যুক্ত?", options: ["হারমান হলরিথ", "অ্যাডা লাভলেস", "ডেনিস রিচি", "গাইডো ভ্যান রসাম"], ans: 0 },
+                { q: "অপারেটিং সিস্টেম (OS) মূলত কী?", options: ["হার্ডওয়্যার", "সিস্টেম সফটওয়্যার", "অ্যান্টিভাইরাস", "ব্রাউজার"], ans: 1 },
+                { q: "অপারেটিং সিস্টেমের প্রধান কাজ কী?", options: ["ছবি এডিট করা", "রিসোর্স ও ইউজার-হার্ডওয়্যার সমন্বয়", "গান বানানো", "ইমেইল পাঠানো"], ans: 1 },
+                { q: "নিচের কোনটি রিয়েল-টাইম অপারেটিং সিস্টেম (RTOS)-এর উদাহরণ?", options: ["MS Paint", "VxWorks", "Notepad", "Chrome"], ans: 1 },
+                { q: "রিয়েল-টাইম অপারেটিং সিস্টেম কোথায় বেশি ব্যবহৃত হয়?", options: ["রোবট ও ফ্লাইট কন্ট্রোল", "সাধারণ টাইপিং", "গান শোনা", "ওয়ালপেপার বদলানো"], ans: 0 },
+                { q: "একসাথে একাধিক প্রোগ্রাম চালানোর ক্ষমতাকে কী বলে?", options: ["Single-tasking", "Multitasking", "Formatting", "Booting"], ans: 1 },
+                { q: "নিচের কোনটি মোবাইল অপারেটিং সিস্টেম?", options: ["Ubuntu", "Android", "DOS", "Fedora"], ans: 1 },
+                { q: "নিচের কোনটি ওপেন-সোর্স অপারেটিং সিস্টেম?", options: ["Windows 11", "macOS", "Linux", "iOS"], ans: 2 },
+                { q: "কম্পিউটার চালু হলে OS মেমোরিতে লোড হওয়ার প্রক্রিয়াকে কী বলে?", options: ["Flashing", "Booting", "Parsing", "Zipping"], ans: 1 },
+                { q: "টাইম-শেয়ারিং অপারেটিং সিস্টেমের মূল সুবিধা কী?", options: ["একাধিক ব্যবহারকারী CPU ভাগ করে নেয়", "মাউস লাগে না", "ইন্টারনেট লাগে না", "প্রিন্টার চলে না"], ans: 0 },
+                { q: "নিচের কোনটি Apple-এর কম্পিউটার অপারেটিং সিস্টেম?", options: ["Windows", "macOS", "Android", "Symbian"], ans: 1 },
+                { q: "GUI-এর পূর্ণরূপ কী?", options: ["General User Interface", "Graphical User Interface", "Global Utility Index", "Graphic Unit Input"], ans: 1 },
+                { q: "ফাইল ও ফোল্ডার গুছিয়ে রাখা OS-এর কোন কাজের মধ্যে পড়ে?", options: ["File Management", "Compilation", "Defragmenting হার্ডওয়্যার", "Overclocking"], ans: 0 },
+                { q: "MS Word 2010-এর ডিফল্ট ফাইল এক্সটেনশন কী?", options: [".xls", ".pptx", ".docx", ".accdb"], ans: 2 },
+                { q: "Page Number, Header ও Footer কোন মেনু/ট্যাবে থাকে?", options: ["Home", "Insert", "View", "Mailings"], ans: 1 },
+                { q: "Margins ও Orientation কোন ট্যাবে পাওয়া যায়?", options: ["Page Layout", "Review", "Insert", "File"], ans: 0 },
+                { q: "বানান ও ব্যাকরণ (Spelling & Grammar) চেক করা হয় কোন ট্যাবে?", options: ["Review", "Home", "Insert", "Design"], ans: 0 },
+                { q: "ডকুমেন্টে ছবি (Picture) যুক্ত করতে কোন ট্যাব ব্যবহার হয়?", options: ["Insert", "Review", "References", "View"], ans: 0 },
+                { q: "Line Spacing সাধারণত কোন গ্রুপে থাকে?", options: ["Paragraph", "Clipboard", "Proofing", "Zoom"], ans: 0 },
+                { q: "MS Excel 2010-এর ডিফল্ট ফাইল এক্সটেনশন কী?", options: [".docx", ".xlsx", ".pptx", ".mdb"], ans: 1 },
+                { q: "রো (Row) ও কলাম (Column)-এর ছেদবিন্দুকে কী বলে?", options: ["Sheet", "Cell", "Grid", "Range"], ans: 1 },
+                { q: "কলাম B ও রো 5-এর সেলের ঠিকানা কী?", options: ["5B", "B5", "$B5", "B-5"], ans: 1 },
+                { q: "গড় (Average) বের করার ফাংশন কোনটি?", options: ["=MEAN()", "=AVG()", "=AVERAGE()", "=MID()"], ans: 2 },
+                { q: "সবচেয়ে ছোট সংখ্যা বের করার ফাংশন কোনটি?", options: ["=LOW()", "=MIN()", "=SMALL()", "=LESS()"], ans: 1 },
+                { q: "ফর্মুলা লিখলে তা কোথায় স্পষ্ট দেখা যায়?", options: ["Status Bar", "Formula Bar", "Title Bar", "Scroll Bar"], ans: 1 },
+                { q: "একটি Excel ফাইলকে কী বলা হয়?", options: ["Document", "Workbook", "Slide", "Database"], ans: 1 },
+                { q: "পাওয়ারপয়েন্টের প্রতিটি পাতাকে কী বলে?", options: ["Page", "Sheet", "Slide", "Frame"], ans: 2 },
+                { q: "নতুন স্লাইড যুক্ত করার শর্টকাট কী?", options: ["Ctrl + N", "Ctrl + M", "Ctrl + S", "Ctrl + D"], ans: 1 },
+                { q: "প্রথম স্লাইড থেকে Slide Show শুরু করার কী কোনটি?", options: ["F2", "F5", "F7", "F12"], ans: 1 },
+                { q: "স্লাইড বদলানোর অ্যানিমেশনকে কী বলে?", options: ["Transition", "Layout", "Theme", "Margin"], ans: 0 },
+                { q: "Slide Show বন্ধ করার কী কোনটি?", options: ["Esc", "Space", "Enter", "Shift"], ans: 0 },
+                { q: "MS Access মূলত কী ধরনের সফটওয়্যার?", options: ["স্প্রেডশিট", "ডাটাবেস ম্যানেজমেন্ট", "প্রেজেন্টেশন", "ফটো এডিটর"], ans: 1 },
+                { q: "অ্যাক্সেসের আধুনিক ফাইল এক্সটেনশন কোনটি?", options: [".accdb", ".xlsx", ".pptx", ".pdf"], ans: 0 },
+                { q: "ডাটাবেসে তথ্য সারিবদ্ধভাবে কোথায় রাখা হয়?", options: ["Table", "Slide", "Chart", "Header"], ans: 0 },
+                { q: "নিচের কোনটি ওয়েব ব্রাউজার?", options: ["Google Chrome", "MS Word", "Photoshop", "Excel"], ans: 0 },
+                { q: "নিচের কোনটি সার্চ ইঞ্জিন?", options: ["Google", "WhatsApp", "Zoom", "Notepad"], ans: 0 },
+                { q: "ইন্টারনেটে তথ্য নিজের কম্পিউটারে আনাকে কী বলে?", options: ["Upload", "Download", "Format", "Paste"], ans: 1 }
             ]
         },
         "MODULE 3": {
             durationMinutes: 60,
             questions: [
                 { q: "CPU-এর কোন অংশ গাণিতিক হিসাব ও যৌক্তিক তুলনা সম্পন্ন করে?", options: ["Control Unit", "ALU", "Register Unit", "Cache Unit"], ans: 1 },
-
                 { q: "নিচের কোনটি Volatile Memory-এর উদাহরণ?", options: ["ROM", "SSD", "RAM", "DVD"], ans: 2 },
-
                 { q: "প্রচলিত কম্পিউটার পরিমাপে 1 KB সমান কত Byte?", options: ["1000", "1024", "2048", "4096"], ans: 1 },
-
-                { q: "কোন Number System-এ কেবল ০ এবং ১ ব্যবহৃত হয়?", options: ["Decimal", "Octal", "Hexadecimal", "Binary"], ans: 3 },
-
+                { q: "কোন Number System-এ কেবল ০ এবং ১ ব্যবহৃত হয়?", options: ["Decimal", "Octal", "Hexadecimal", "Binary"], ans: 3 },
                 { q: "কম্পিউটারে তথ্যের ক্ষুদ্রতম একক কোনটি?", options: ["Byte", "Bit", "Nibble", "Word"], ans: 1 },
-
-                { q: "চার বিটের সমষ্টিকে কী বলা হয়?", options: ["Byte", "Nibble", "Word", "Kilobyte"], ans: 1 },
-
+                { q: "চার বিটের সমষ্টিকে কী বলা হয়?", options: ["Byte", "Nibble", "Word", "Kilobyte"], ans: 1 },
                 { q: "নিচের কোনটি Secondary Storage Device?", options: ["Register", "Cache", "Hard Disk", "RAM"], ans: 2 },
-
                 { q: "নিচের কোনটি System Software-এর অন্তর্ভুক্ত?", options: ["Spreadsheet", "Operating System", "Presentation Software", "Word Processor"], ans: 1 },
-
                 { q: "কম্পিউটারের কাজের সঠিক চক্র কোনটি?", options: ["Output–Input–Process", "Input–Process–Output", "Process–Output–Input", "Input–Output–Process"], ans: 1 },
-
                 { q: "Scanner কোন ধরনের Device?", options: ["Output", "Input", "Processing", "Storage"], ans: 1 },
-
                 { q: "Operating System-এর প্রধান কাজ কোনটি?", options: ["ছবি সম্পাদনা", "Hardware ও Software পরিচালনা", "ইন্টারনেট চালানো", "নথি মুদ্রণ"], ans: 1 },
-
                 { q: "একই সময়ে একাধিক Program চালানোর ক্ষমতাকে কী বলে?", options: ["Formatting", "Multitasking", "Debugging", "Booting"], ans: 1 },
-
                 { q: "কম্পিউটার চালু হওয়ার পর Operating System Memory-তে Load হওয়ার প্রক্রিয়াকে কী বলে?", options: ["Scanning", "Booting", "Compiling", "Browsing"], ans: 1 },
-
                 { q: "কম্পিউটার বন্ধ না করে পুনরায় চালু করাকে কী বলা হয়?", options: ["Cold Boot", "Warm Boot", "Formatting", "Hibernation"], ans: 1 },
-
-                { q: "নিচের কোনটি Open Source Operating System?", options: ["Windows 11", "macOS", "Ubuntu", "iOS"], ans: 0 },
-
+                { q: "নিচের কোনটি Open Source Operating System?", options: ["Windows 11", "macOS", "Ubuntu", "iOS"], ans: 2 },
                 { q: "ফাইলের নামের শেষে থাকা .txt বা .jpg অংশটি কী নির্দেশ করে?", options: ["ফাইলের আকার", "ফাইলের ধরন", "ফাইলের মালিক", "তৈরির সময়"], ans: 1 },
-
                 { q: "একটি Folder-এর ভিতরে আরেকটি Folder থাকলে তাকে কী বলা হয়?", options: ["Root File", "Subfolder", "Recycle File", "System Disk"], ans: 1 },
-
                 { q: "Windows-এ মুছে ফেলা ফাইল সাময়িকভাবে কোথায় জমা হয়?", options: ["Taskbar", "Recycle Bin", "Control Panel", "Clipboard"], ans: 1 },
-
                 { q: "একাধিক ব্যবহারকারীকে পৃথকভাবে কাজের পরিবেশ দেওয়ার সুবিধাকে কী বলে?", options: ["Multi-user", "Single-task", "Single-boot", "Read-only"], ans: 0 },
-
                 { q: "নিচের কোনটি Command Line Interface-এর উদাহরণ?", options: ["Windows Desktop", "Command Prompt", "Photo Viewer", "File Icon"], ans: 1 },
-
                 { q: "একটি Disk-কে একাধিক ভাগে বিভক্ত করার প্রক্রিয়াকে কী বলে?", options: ["Partitioning", "Rendering", "Bootstrapping", "Indexing"], ans: 0 },
-
                 { q: "Internet ও World Wide Web-এর মধ্যে সঠিক পার্থক্য কোনটি?", options: ["দুটিই সম্পূর্ণ একই", "Internet হলো Network Infrastructure এবং Web হলো তার একটি Service", "Web হলো Hardware", "Internet শুধু Email-এর জন্য"], ans: 1 },
-
                 { q: "URL-এর পূর্ণরূপ কী?", options: ["Uniform Resource Locator", "Universal Record Link", "Unified Routing Language", "Uniform Reference Line"], ans: 0 },
-
                 { q: "HTTPS-এ S দ্বারা কী বোঝায়?", options: ["System", "Secure", "Server", "Search"], ans: 1 },
-
                 { q: "Wi-Fi সাধারণত কোন ধরনের Communication Technology?", options: ["তারযুক্ত Optical", "Wireless Network", "শুধু Satellite", "শুধু USB"], ans: 1 },
-
                 { q: "Data Download Speed সাধারণত কোন এককে প্রকাশ করা হয়?", options: ["Mbps", "DPI", "GHz", "Pixel"], ans: 0 },
-
                 { q: "নিচের কোনটি শক্তিশালী Password-এর উদাহরণ?", options: ["password123", "12345678", "R!ver9#Lamp2", "qwerty"], ans: 2 },
-
                 { q: "HTML-এর প্রধান কাজ কী?", options: ["Web Page-এর Structure তৈরি", "Database Encrypt", "Computer Boot", "ছবি Scan"], ans: 0 },
-
                 { q: "একটি HTML Document-এর সর্বোচ্চ স্তরের মূল Tag কোনটি?", options: ["<body>", "<html>", "<head>", "<title>"], ans: 1 },
-
                 { q: "Web Page-এর দৃশ্যমান মূল Content সাধারণত কোন Tag-এর মধ্যে থাকে?", options: ["<head>", "<meta>", "<body>", "<title>"], ans: 2 },
-
                 { q: "HTML-এ নতুন Paragraph তৈরি করতে কোন Tag ব্যবহৃত হয়?", options: ["<br>", "<p>", "<hr>", "<li>"], ans: 1 },
-
                 { q: "HTML-এ ছবির File Location নির্ধারণে কোন Attribute ব্যবহৃত হয়?", options: ["alt", "src", "href", "target"], ans: 1 },
-
                 { q: "HTML Table-এ একটি Row তৈরি করতে কোন Tag ব্যবহৃত হয়?", options: ["<td>", "<th>", "<tr>", "<tabledata>"], ans: 2 },
-
                 { q: "CSS-এর পূর্ণরূপ কী?", options: ["Computer Style Sheets", "Cascading Style Sheets", "Creative Sheet System", "Colorful Styling Syntax"], ans: 1 },
-
                 { q: "CSS-এ ID Selector চিহ্নিত করতে কোন চিহ্ন ব্যবহৃত হয়?", options: [".", "#", "*", "&"], ans: 1 },
-
                 { q: "কোনো Element-এর লেখার রং পরিবর্তন করতে কোন CSS Property ব্যবহৃত হয়?", options: ["font-style", "text-align", "color", "background-image"], ans: 2 },
-
                 { q: "কোনো Element-এর ভিতরের ফাঁকা জায়গা নির্ধারণ করতে কোন CSS Property ব্যবহৃত হয়?", options: ["margin", "padding", "border", "outline"], ans: 1 },
-
                 { q: "HTML-এ সবচেয়ে বড় Heading Tag কোনটি?", options: ["<h6>", "<head>", "<h1>", "<header>"], ans: 2 },
-
                 { q: "External CSS File HTML-এর সঙ্গে যুক্ত করতে কোন Tag ব্যবহৃত হয়?", options: ["<style>", "<script>", "<link>", "<css>"], ans: 2 },
-
                 { q: "Adobe PageMaker মূলত কোন ধরনের Software?", options: ["Desktop Publishing", "Spreadsheet", "Database Management", "Audio Editing"], ans: 0 },
-
                 { q: "PageMaker-এ নতুন Publication তৈরি করার সময় কোন বিষয়টি প্রথমে নির্ধারণ করা গুরুত্বপূর্ণ?", options: ["Page Size ও Orientation", "Speaker Volume", "Internet Password", "CPU Speed"], ans: 0 },
-
                 { q: "PageMaker-এ Text Tool-এর প্রধান কাজ কী?", options: ["Text লেখা ও নির্বাচন", "ছবি Scan", "রং মাপা", "Page Delete"], ans: 0 },
-
                 { q: "PageMaker-এ Master Page ব্যবহারের প্রধান সুবিধা কী?", options: ["একাধিক Page-এ একই ধরনের উপাদান রাখা", "File Virus মুক্ত করা", "ছবির Resolution বাড়ানো", "Internet Connection তৈরি"], ans: 0 },
-
                 { q: "PageMaker-এ Leading বলতে কী বোঝায়?", options: ["দুই লাইনের লেখার Baseline-এর মধ্যবর্তী দূরত্ব", "দুই অক্ষরের মধ্যবর্তী দূরত্ব", "Page-এর বাইরের ফাঁকা স্থান", "ছবির প্রস্থ"], ans: 0 },
-
                 { q: "PageMaker-এ Place Command সাধারণত কী কাজে ব্যবহৃত হয়?", options: ["বাহ্যিক Text বা Graphic File Publication-এ আনা", "নতুন Font তৈরি", "File Delete", "Printer Install"], ans: 0 },
-
                 { q: "MS Word মূলত কী কাজে ব্যবহৃত হয়?", options: ["ছবি তোলা", "লেখালেখি ও ডকুমেন্ট তৈরি", "গান শোনা", "ভিডিও দেখা"], ans: 1 },
-
                 { q: "MS Word 2010 ফাইলের আধুনিক Default Extension কোনটি?", options: [".xlsx", ".pptx", ".docx", ".jpg"], ans: 2 },
-
                 { q: "MS Excel-এ Row এবং Column-এর ছেদস্থলকে কী বলে?", options: ["Table", "Cell", "Sheet", "Box"], ans: 1 },
-
                 { q: "Excel-এ Formula সাধারণত কোন চিহ্ন দিয়ে শুরু হয়?", options: ["+", "#", "=", "@"], ans: 2 },
-
                 { q: "MS Excel ফাইলের আধুনিক Extension কোনটি?", options: [".docx", ".xlsx", ".pptx", ".txt"], ans: 1 }
-
-
             ]
         }
     }
