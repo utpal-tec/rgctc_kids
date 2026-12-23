@@ -20,6 +20,36 @@ let currentExam = {
     isSubmitting: false
 };
 
+function toUpperInput(value) {
+    return String(value || '').trim().toUpperCase();
+}
+
+function attachUppercaseListeners() {
+    const ids = [
+        'reg-name',
+        'reg-father',
+        'kids-reg-name',
+        'kids-reg-roll',
+        'cbt-reg-no',
+        'kids-login-name',
+        'kids-login-roll'
+    ];
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.textTransform = 'uppercase';
+        el.addEventListener('input', () => {
+            const pos = el.selectionStart;
+            el.value = el.value.toUpperCase();
+            if (typeof pos === 'number') {
+                el.setSelectionRange(pos, pos);
+            }
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', attachUppercaseListeners);
+
 function getAdminToken() {
     return localStorage.getItem(ADMIN_TOKEN_KEY) || '';
 }
@@ -62,6 +92,7 @@ function showSection(id) {
     document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     if (id === 'registration') loadKidsModuleDropdowns();
+    attachUppercaseListeners();
 }
 
 function switchRegTab(type) {
@@ -124,9 +155,9 @@ async function loadKidsModuleDropdowns() {
 async function submitCourseReg(e) {
     e.preventDefault();
     const payload = {
-        name: document.getElementById('reg-name').value.trim(),
-        fatherName: document.getElementById('reg-father').value.trim(),
-        course: document.getElementById('reg-course').value,
+        name: toUpperInput(document.getElementById('reg-name').value),
+        fatherName: toUpperInput(document.getElementById('reg-father').value),
+        course: toUpperInput(document.getElementById('reg-course').value),
         dob: document.getElementById('reg-dob').value,
         section: 'Course'
     };
@@ -140,8 +171,8 @@ async function submitCourseReg(e) {
 
     if (res.ok && data.success) {
         e.target.reset();
-        pendingPopupRegNo = data.regNo;
-        document.getElementById('popup-reg-no').textContent = data.regNo;
+        pendingPopupRegNo = toUpperInput(data.regNo);
+        document.getElementById('popup-reg-no').textContent = pendingPopupRegNo;
         document.getElementById('reg-popup-modal').style.display = 'flex';
     } else {
         showAlert('reg-msg', data.message || 'Registration failed!', true);
@@ -160,8 +191,8 @@ function closeRegPopupAndGoCbt() {
 async function submitKidsReg(e) {
     e.preventDefault();
     const payload = {
-        name: document.getElementById('kids-reg-name').value.trim(),
-        rollNo: document.getElementById('kids-reg-roll').value.trim(),
+        name: toUpperInput(document.getElementById('kids-reg-name').value),
+        rollNo: toUpperInput(document.getElementById('kids-reg-roll').value),
         moduleName: document.getElementById('kids-reg-module').value,
         section: 'Kids'
     };
@@ -204,7 +235,7 @@ function verifyKidsPassword(e) {
 
 async function verifyCourseLogin(e) {
     e.preventDefault();
-    const regNo = document.getElementById('cbt-reg-no').value.trim().toUpperCase();
+    const regNo = toUpperInput(document.getElementById('cbt-reg-no').value);
     const dob = document.getElementById('cbt-dob').value.trim();
     const err = document.getElementById('cbt-login-err');
 
@@ -228,8 +259,8 @@ async function verifyCourseLogin(e) {
 
 async function verifyKidsLogin(e) {
     e.preventDefault();
-    const name = document.getElementById('kids-login-name').value.trim();
-    const rollNo = document.getElementById('kids-login-roll').value.trim();
+    const name = toUpperInput(document.getElementById('kids-login-name').value);
+    const rollNo = toUpperInput(document.getElementById('kids-login-roll').value);
     const err = document.getElementById('kids-login-err');
 
     const res = await fetch(`/api/kids-login?name=${encodeURIComponent(name)}&rollNo=${encodeURIComponent(rollNo)}`);
@@ -256,18 +287,18 @@ function renderVerificationScreen() {
         const s = pendingExamCandidate.data;
         heading.textContent = 'Course Candidate Verification';
         box.innerHTML = `
-      <p><strong>Student Name:</strong> ${s.name}</p>
-      <p><strong>Father's Name:</strong> ${s.fatherName || '-'}</p>
-      <p><strong>Registration Number:</strong> ${s.regNo}</p>
+      <p><strong>Student Name:</strong> ${toUpperInput(s.name)}</p>
+      <p><strong>Father's Name:</strong> ${toUpperInput(s.fatherName) || '-'}</p>
+      <p><strong>Registration Number:</strong> ${toUpperInput(s.regNo)}</p>
       <p><strong>Date of Birth:</strong> ${s.dob}</p>
-      <p><strong>Course:</strong> ${s.course}</p>
+      <p><strong>Course:</strong> ${toUpperInput(s.course)}</p>
     `;
     } else {
         const s = pendingExamCandidate.data;
         heading.textContent = 'Kids Candidate Verification';
         box.innerHTML = `
-      <p><strong>Student Name:</strong> ${s.name}</p>
-      <p><strong>Roll Number:</strong> ${s.rollNo}</p>
+      <p><strong>Student Name:</strong> ${toUpperInput(s.name)}</p>
+      <p><strong>Roll Number:</strong> ${toUpperInput(s.rollNo)}</p>
       <p><strong>Assigned Module:</strong> ${s.moduleName}</p>
     `;
     }
@@ -315,9 +346,9 @@ async function launchExamFromRules() {
             });
         }
         await beginExamSession({
-            regNo: s.regNo,
-            name: s.name,
-            meta: s.regNo,
+            regNo: toUpperInput(s.regNo),
+            name: toUpperInput(s.name),
+            meta: toUpperInput(s.regNo),
             section: 'Course',
             courseOrModule: s.course,
             questions: allQ,
@@ -330,8 +361,8 @@ async function launchExamFromRules() {
         const qList = (modObj.questions || []).map(q => ({ ...q, topic: s.moduleName }));
         await beginExamSession({
             regNo: '',
-            name: s.name,
-            meta: s.rollNo,
+            name: toUpperInput(s.name),
+            meta: toUpperInput(s.rollNo),
             section: 'Kids',
             courseOrModule: s.moduleName,
             questions: qList,
@@ -406,9 +437,9 @@ async function beginExamSession({ regNo, name, meta, section, courseOrModule, qu
 
     currentExam = {
         attemptId,
-        regNo,
-        studentName: name,
-        meta,
+        regNo: toUpperInput(regNo),
+        studentName: toUpperInput(name),
+        meta: toUpperInput(meta),
         section,
         courseOrModule,
         questions: orderedQuestions,
@@ -420,7 +451,7 @@ async function beginExamSession({ regNo, name, meta, section, courseOrModule, qu
     };
 
     document.getElementById('exam-title').textContent = `${courseOrModule} CBT Examination`;
-    document.getElementById('exam-student-info').textContent = `${name} (${meta})`;
+    document.getElementById('exam-student-info').textContent = `${currentExam.studentName} (${currentExam.meta})`;
     showSection('exam-screen');
     updateTimerDisplay();
     renderQuestion();
@@ -560,12 +591,12 @@ function renderPalette() {
 
 function submitExam() {
     const total = currentExam.questions.length;
-    const answered = Object.keys(currentExam.answers).length;
-    const unanswered = total - answered;
+    const attempted = Object.keys(currentExam.answers).length;
+    const notAttempted = Math.max(0, total - attempted);
 
     document.getElementById('sum-total').textContent = total;
-    document.getElementById('sum-answered').textContent = answered;
-    document.getElementById('sum-unanswered').textContent = unanswered;
+    document.getElementById('sum-answered').textContent = attempted;
+    document.getElementById('sum-unanswered').textContent = notAttempted;
     document.getElementById('submit-confirm-modal').style.display = 'flex';
 }
 
@@ -579,12 +610,15 @@ async function confirmFinalSubmit() {
     closeSubmitModal();
     clearInterval(currentExam.timerInterval);
 
+    const total = currentExam.questions.length;
+    let attemptedCount = 0;
     let correctCount = 0;
     let wrongCount = 0;
 
     currentExam.questions.forEach(q => {
         const selected = currentExam.answers[q.origIdx];
         if (selected !== undefined && selected !== null) {
+            attemptedCount++;
             if (Number(selected) === Number(q.ans)) {
                 correctCount++;
             } else {
@@ -592,6 +626,8 @@ async function confirmFinalSubmit() {
             }
         }
     });
+
+    const unansweredCount = Math.max(0, total - attemptedCount);
 
     await fetch('/api/submit-exam', {
         method: 'POST',
@@ -604,7 +640,9 @@ async function confirmFinalSubmit() {
             section: currentExam.section,
             courseOrModule: currentExam.courseOrModule,
             score: correctCount,
-            total: currentExam.questions.length,
+            total,
+            attemptedCount,
+            unansweredCount,
             correctCount,
             wrongCount,
             answers: currentExam.answers
@@ -649,17 +687,25 @@ function adminLogout() {
 
 function renderExamRow(e, idField) {
     const isDone = e.status === 'Completed';
+    const attemptedDisplay = isDone
+        ? (e.attemptedCount ?? 0)
+        : (e.attemptedCount ?? 0);
+    const notAttemptedDisplay = isDone
+        ? (e.unansweredCount ?? Math.max(0, (e.total || 0) - (e.attemptedCount || 0)))
+        : '-';
     const correctDisplay = isDone ? `<span style="color:#16a34a;font-weight:700;">${e.correctCount ?? e.score ?? 0}</span>` : '-';
     const wrongDisplay = isDone ? `<span style="color:#dc2626;font-weight:700;">${e.wrongCount ?? 0}</span>` : '-';
     const scoreDisplay = isDone ? `<strong>${e.score} / ${e.total}</strong>` : '-';
 
     return `
       <tr>
-        <td><strong>${e[idField] || e.meta || '-'}</strong></td>
-        <td>${e.name}</td>
+        <td><strong>${toUpperInput(e[idField] || e.meta) || '-'}</strong></td>
+        <td>${toUpperInput(e.name)}</td>
         <td>${e.courseOrModule}</td>
         <td><span class="status-pill ${isDone ? 'done' : 'started'}">${e.status}</span></td>
         <td>${scoreDisplay}</td>
+        <td>${attemptedDisplay}</td>
+        <td>${notAttemptedDisplay}</td>
         <td>${correctDisplay}</td>
         <td>${wrongDisplay}</td>
         <td>${new Date(e.submittedAt || e.startedAt).toLocaleString()}</td>
@@ -684,10 +730,10 @@ async function loadAdminDashboardData() {
             .map(
                 r => `
       <tr>
-        <td><strong>${r.regNo || '-'}</strong></td>
-        <td>${r.name}</td>
-        <td>${r.fatherName || '-'}</td>
-        <td>${r.course}</td>
+        <td><strong>${toUpperInput(r.regNo) || '-'}</strong></td>
+        <td>${toUpperInput(r.name)}</td>
+        <td>${toUpperInput(r.fatherName) || '-'}</td>
+        <td>${toUpperInput(r.course)}</td>
         <td>${r.dob || '-'}</td>
         <td><button class="btn-danger" onclick="deleteRegistration('${r._id}')">Delete</button></td>
       </tr>
@@ -698,15 +744,15 @@ async function loadAdminDashboardData() {
 
     document.getElementById('admin-course-exams-body').innerHTML = (data.courseExams || []).length
         ? data.courseExams.map(e => renderExamRow(e, 'regNo')).join('')
-        : emptyRow(9);
+        : emptyRow(11);
 
     document.getElementById('admin-kids-reg-body').innerHTML = (data.kidsRegistrations || []).length
         ? data.kidsRegistrations
             .map(
                 r => `
       <tr>
-        <td><strong>${r.rollNo || '-'}</strong></td>
-        <td>${r.name}</td>
+        <td><strong>${toUpperInput(r.rollNo) || '-'}</strong></td>
+        <td>${toUpperInput(r.name)}</td>
         <td>${r.moduleName}</td>
         <td>${new Date(r.createdAt).toLocaleDateString()}</td>
         <td><button class="btn-danger" onclick="deleteRegistration('${r._id}')">Delete</button></td>
@@ -718,7 +764,7 @@ async function loadAdminDashboardData() {
 
     document.getElementById('admin-kids-exams-body').innerHTML = (data.kidsExams || []).length
         ? data.kidsExams.map(e => renderExamRow(e, 'meta')).join('')
-        : emptyRow(9);
+        : emptyRow(11);
 }
 
 async function deleteRegistration(id) {

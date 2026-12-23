@@ -184,9 +184,10 @@
                     <div class="rule-tile green">
                         <h4>Palette Color Guide</h4>
                         <div class="color-guide-list">
-                            <div><span class="dot answered"></span> <strong>Green:</strong> Answered Question</div>
+                            <div><span class="dot answered"></span> <strong>Green:</strong> Attempted Question</div>
                             <div><span class="dot current"></span> <strong>Blue:</strong> Current Active Question</div>
-                            <div><span class="dot unvisited"></span> <strong>Grey:</strong> Not Answered / Visited</div>
+                            <div><span class="dot unvisited"></span> <strong>Grey:</strong> Not Attempted / Visited
+                            </div>
                         </div>
                     </div>
 
@@ -294,9 +295,9 @@
                     <h4>Question Palette</h4>
                     <div id="palette-grid" class="palette-grid"></div>
                     <div class="palette-legend">
-                        <div><span class="dot answered"></span> Answered</div>
+                        <div><span class="dot answered"></span> Attempted</div>
                         <div><span class="dot current"></span> Current</div>
-                        <div><span class="dot unvisited"></span> Not Answered</div>
+                        <div><span class="dot unvisited"></span> Not Attempted</div>
                     </div>
                 </aside>
             </div>
@@ -382,6 +383,8 @@
                                 <th>Course</th>
                                 <th>Status</th>
                                 <th>Score</th>
+                                <th>Attempted</th>
+                                <th>Not Attempted</th>
                                 <th>Correct</th>
                                 <th>Wrong</th>
                                 <th>Started / Submitted</th>
@@ -425,6 +428,8 @@
                                 <th>Module</th>
                                 <th>Status</th>
                                 <th>Score</th>
+                                <th>Attempted</th>
+                                <th>Not Attempted</th>
                                 <th>Correct</th>
                                 <th>Wrong</th>
                                 <th>Started / Submitted</th>
@@ -504,9 +509,8 @@
             <p class="modal-label">Please review your exam summary before final submission:</p>
             <div class="verify-box summary-box">
                 <p><strong>Total Questions:</strong> <span id="sum-total">0</span></p>
-                <p class="sum-answered"><strong>Answered:</strong> <span id="sum-answered">0</span></p>
-                <p class="sum-unanswered"><strong>Unanswered (Remaining):</strong> <span id="sum-unanswered">0</span>
-                </p>
+                <p class="sum-answered"><strong>Attempted:</strong> <span id="sum-answered">0</span></p>
+                <p class="sum-unanswered"><strong>Not Attempted:</strong> <span id="sum-unanswered">0</span></p>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn-outline" onclick="closeSubmitModal()">Cancel</button>

@@ -22,34 +22,38 @@ mongoose
     .then(() => console.log('MongoDB Connected Successfully'))
     .catch((err) => console.error('MongoDB Connection Error:', err.message));
 
+function toUpperText(val) {
+    return String(val || '').trim().toUpperCase();
+}
+
 // 1. Registration Schema (Course + Kids)
 const registrationSchema = new mongoose.Schema({
-    regNo: { type: String, unique: true, sparse: true, trim: true },
-    name: { type: String, required: true, trim: true },
-    fatherName: { type: String, default: '' },
-    course: { type: String, default: '' },
+    regNo: { type: String, unique: true, sparse: true, trim: true, uppercase: true },
+    name: { type: String, required: true, trim: true, uppercase: true },
+    fatherName: { type: String, default: '', uppercase: true },
+    course: { type: String, default: '', uppercase: true },
     dob: { type: String, default: '' },
-    rollNo: { type: String, default: '', trim: true },
+    rollNo: { type: String, default: '', trim: true, uppercase: true },
     moduleName: { type: String, default: '' },
     section: { type: String, enum: ['Course', 'Kids'], required: true },
     createdAt: { type: Date, default: Date.now }
 });
 const Registration = mongoose.model('Registration', registrationSchema);
 
-// 2. Exam Attempt / Result Schema (Started + Resume + Timer + Correct/Wrong)
+// 2. Exam Attempt / Result Schema (Started + Resume + Timer + Attempted/Not Attempted + Correct/Wrong)
 const examAttemptSchema = new mongoose.Schema({
-    regNo: { type: String, default: '' },
-    name: { type: String, required: true },
-    meta: { type: String, default: '' },
+    regNo: { type: String, default: '', uppercase: true },
+    name: { type: String, required: true, uppercase: true },
+    meta: { type: String, default: '', uppercase: true },
     section: { type: String, enum: ['Course', 'Kids'], required: true },
     courseOrModule: { type: String, required: true },
     status: { type: String, enum: ['Started', 'Completed'], default: 'Started' },
     score: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
     attemptedCount: { type: Number, default: 0 },
+    unansweredCount: { type: Number, default: 0 },
     correctCount: { type: Number, default: 0 },
     wrongCount: { type: Number, default: 0 },
-    unansweredCount: { type: Number, default: 0 },
     durationSeconds: { type: Number, default: 3600 },
     remainingSeconds: { type: Number, default: 3600 },
     questionOrder: [{ type: Number }],
@@ -117,35 +121,35 @@ function buildShuffledIndices(totalCount, candidateSeed) {
 
 function buildCandidateSeed(normalizedSection, regNo, name, meta, courseOrModule) {
     if (normalizedSection === 'Course') {
-        return `Course:${(regNo || '').trim().toUpperCase()}:${(courseOrModule || '').trim()}`;
+        return `Course:${toUpperText(regNo)}:${String(courseOrModule || '').trim()}`;
     }
-    return `Kids:${(name || '').trim().toLowerCase()}:${(meta || '').trim().toLowerCase()}:${(courseOrModule || '').trim()}`;
+    return `Kids:${toUpperText(name)}:${toUpperText(meta)}:${String(courseOrModule || '').trim()}`;
 }
 
 function findActiveAttemptFilter(normalizedSection, regNo, name, meta, courseOrModule) {
     if (normalizedSection === 'Course' && regNo) {
         return {
             section: 'Course',
-            regNo: new RegExp(`^${escapeRegex(regNo.trim())}$`, 'i'),
+            regNo: new RegExp(`^${escapeRegex(toUpperText(regNo))}$`, 'i'),
             courseOrModule: courseOrModule || 'General'
         };
     }
     return {
         section: 'Kids',
-        name: new RegExp(`^${escapeRegex((name || '').trim())}$`, 'i'),
-        meta: new RegExp(`^${escapeRegex((meta || '').trim())}$`, 'i'),
+        name: new RegExp(`^${escapeRegex(toUpperText(name))}$`, 'i'),
+        meta: new RegExp(`^${escapeRegex(toUpperText(meta))}$`, 'i'),
         courseOrModule: courseOrModule || 'General'
     };
 }
 
 // ---------------- REGISTRATION & LOGIN ----------------
 
-// Course Student Registration (Blocks duplicate SAME course; allows DIFFERENT course)
+// Course Student Registration (UPPERCASE enforced)
 app.post('/api/register', async (req, res) => {
     try {
-        const name = (req.body.name || '').trim();
-        const fatherName = (req.body.fatherName || '').trim();
-        const course = (req.body.course || '').trim();
+        const name = toUpperText(req.body.name);
+        const fatherName = toUpperText(req.body.fatherName);
+        const course = toUpperText(req.body.course);
         const dob = (req.body.dob || '').trim();
 
         if (!name || !fatherName || !course || !dob) {
@@ -157,13 +161,13 @@ app.post('/api/register', async (req, res) => {
             name: new RegExp(`^${escapeRegex(name)}$`, 'i'),
             fatherName: new RegExp(`^${escapeRegex(fatherName)}$`, 'i'),
             dob,
-            course
+            course: new RegExp(`^${escapeRegex(course)}$`, 'i')
         });
 
         if (existing) {
             return res.status(409).json({
                 success: false,
-                message: `You are already registered for ${course}! Your Registration No: ${existing.regNo}`
+                message: `You are already registered for ${existing.course}! Your Registration No: ${existing.regNo}`
             });
         }
 
@@ -189,10 +193,10 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
-// Course CBT Exam Login (Blocks if already Completed for this Reg No)
+// Course CBT Exam Login
 app.post('/api/course-login', async (req, res) => {
     try {
-        const regNo = (req.body.regNo || '').trim().toUpperCase();
+        const regNo = toUpperText(req.body.regNo);
         const dob = (req.body.dob || '').trim();
 
         if (!regNo || !dob) {
@@ -232,9 +236,9 @@ app.post('/api/course-login', async (req, res) => {
         res.json({
             success: true,
             student: {
-                regNo: student.regNo,
-                name: student.name,
-                fatherName: student.fatherName,
+                regNo: toUpperText(student.regNo),
+                name: toUpperText(student.name),
+                fatherName: toUpperText(student.fatherName),
                 course: student.course,
                 dob: student.dob
             }
@@ -244,11 +248,11 @@ app.post('/api/course-login', async (req, res) => {
     }
 });
 
-// Kids Student Registration (Blocks duplicate SAME module; allows DIFFERENT module)
+// Kids Student Registration (UPPERCASE enforced)
 app.post('/api/register-kids', async (req, res) => {
     try {
-        const name = (req.body.name || '').trim();
-        const rollNo = (req.body.rollNo || '').trim();
+        const name = toUpperText(req.body.name);
+        const rollNo = toUpperText(req.body.rollNo);
         const moduleName = (req.body.moduleName || '').trim();
 
         if (!name || !rollNo || !moduleName) {
@@ -282,11 +286,11 @@ app.post('/api/register-kids', async (req, res) => {
     }
 });
 
-// Kids Login (Blocks if already Completed for this Name + Roll + Module)
+// Kids Login (UPPERCASE enforced)
 app.get('/api/kids-login', async (req, res) => {
     try {
-        const name = (req.query.name || '').trim();
-        const rollNo = (req.query.rollNo || '').trim();
+        const name = toUpperText(req.query.name);
+        const rollNo = toUpperText(req.query.rollNo);
         if (!name || !rollNo) {
             return res.status(400).json({ success: false, message: 'Name and Roll No are required' });
         }
@@ -315,7 +319,14 @@ app.get('/api/kids-login', async (req, res) => {
             });
         }
 
-        res.json({ success: true, student });
+        res.json({
+            success: true,
+            student: {
+                ...student.toObject(),
+                name: toUpperText(student.name),
+                rollNo: toUpperText(student.rollNo)
+            }
+        });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
@@ -325,7 +336,10 @@ app.get('/api/kids-login', async (req, res) => {
 
 app.post('/api/start-exam', async (req, res) => {
     try {
-        const { regNo, name, meta, section, courseOrModule, total, durationSeconds } = req.body;
+        const regNo = toUpperText(req.body.regNo);
+        const name = toUpperText(req.body.name);
+        const meta = toUpperText(req.body.meta);
+        const { section, courseOrModule, total, durationSeconds } = req.body;
         const normalizedSection = section === 'Kids' ? 'Kids' : 'Course';
         const totalQuestions = Number(total) || 0;
         const durationSec = Math.max(60, Number(durationSeconds) || 3600);
@@ -355,18 +369,18 @@ app.post('/api/start-exam', async (req, res) => {
             const seed = buildCandidateSeed(normalizedSection, regNo, name, meta, courseOrModule);
             const questionOrder = buildShuffledIndices(totalQuestions, seed);
             attempt = await ExamAttempt.create({
-                regNo: regNo || '',
-                name: (name || '').trim(),
-                meta: meta || '',
+                regNo,
+                name,
+                meta,
                 section: normalizedSection,
                 courseOrModule: courseOrModule || 'General',
                 status: 'Started',
                 score: 0,
                 total: totalQuestions,
                 attemptedCount: 0,
+                unansweredCount: totalQuestions,
                 correctCount: 0,
                 wrongCount: 0,
-                unansweredCount: totalQuestions,
                 durationSeconds: durationSec,
                 remainingSeconds: durationSec,
                 questionOrder,
@@ -378,7 +392,7 @@ app.post('/api/start-exam', async (req, res) => {
 
         res.json({
             success: true,
-            resumed: Boolean(attempt.submittedAt === null && attempt.attemptedCount > 0),
+            resumed: Boolean(attempt.attemptedCount > 0),
             attemptId: attempt._id,
             remainingSeconds: attempt.remainingSeconds,
             questionOrder: attempt.questionOrder,
@@ -389,7 +403,6 @@ app.post('/api/start-exam', async (req, res) => {
     }
 });
 
-// Auto-save answers & remaining timer during exam
 app.post('/api/sync-exam', async (req, res) => {
     try {
         const { attemptId, answers, remainingSeconds, total } = req.body;
@@ -434,7 +447,8 @@ app.post('/api/sync-exam', async (req, res) => {
         res.json({
             success: true,
             remainingSeconds: attempt.remainingSeconds,
-            attemptedCount: attempt.attemptedCount
+            attemptedCount: attempt.attemptedCount,
+            unansweredCount: attempt.unansweredCount
         });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
@@ -443,15 +457,17 @@ app.post('/api/sync-exam', async (req, res) => {
 
 app.post('/api/submit-exam', async (req, res) => {
     try {
+        const regNo = toUpperText(req.body.regNo);
+        const name = toUpperText(req.body.name);
+        const meta = toUpperText(req.body.meta);
         const {
             attemptId,
-            regNo,
-            name,
-            meta,
             section,
             courseOrModule,
             score,
             total,
+            attemptedCount,
+            unansweredCount,
             correctCount,
             wrongCount,
             answers
@@ -473,7 +489,14 @@ app.post('/api/submit-exam', async (req, res) => {
             }
         }
 
-        const attemptedCount = Object.keys(mergedAnswers).length;
+        const finalAttempted =
+            typeof attemptedCount === 'number' && !Number.isNaN(attemptedCount)
+                ? Math.max(0, Math.floor(attemptedCount))
+                : Object.keys(mergedAnswers).length;
+        const finalUnanswered =
+            typeof unansweredCount === 'number' && !Number.isNaN(unansweredCount)
+                ? Math.max(0, Math.floor(unansweredCount))
+                : Math.max(0, totalQuestions - finalAttempted);
         const finalCorrect =
             typeof correctCount === 'number' && !Number.isNaN(correctCount)
                 ? Math.max(0, Math.floor(correctCount))
@@ -481,18 +504,17 @@ app.post('/api/submit-exam', async (req, res) => {
         const finalWrong =
             typeof wrongCount === 'number' && !Number.isNaN(wrongCount)
                 ? Math.max(0, Math.floor(wrongCount))
-                : Math.max(0, attemptedCount - finalCorrect);
-        const finalUnanswered = Math.max(0, totalQuestions - attemptedCount);
+                : Math.max(0, finalAttempted - finalCorrect);
         const finalScore = typeof score === 'number' && !Number.isNaN(score) ? Number(score) : finalCorrect;
 
         const payload = {
             status: 'Completed',
             score: finalScore,
             total: totalQuestions,
-            attemptedCount,
+            attemptedCount: finalAttempted,
+            unansweredCount: finalUnanswered,
             correctCount: finalCorrect,
             wrongCount: finalWrong,
-            unansweredCount: finalUnanswered,
             remainingSeconds: 0,
             answers: new Map(Object.entries(mergedAnswers)),
             submittedAt: new Date()
@@ -504,16 +526,16 @@ app.post('/api/submit-exam', async (req, res) => {
                 success: true,
                 id: updated._id,
                 attemptedCount: updated.attemptedCount,
+                unansweredCount: updated.unansweredCount,
                 correctCount: updated.correctCount,
-                wrongCount: updated.wrongCount,
-                unansweredCount: updated.unansweredCount
+                wrongCount: updated.wrongCount
             });
         }
 
         const entry = await ExamAttempt.create({
-            regNo: regNo || '',
-            name: (name || '').trim(),
-            meta: meta || '',
+            regNo,
+            name,
+            meta,
             section: normalizedSection,
             courseOrModule: courseOrModule || 'General',
             ...payload
@@ -523,9 +545,9 @@ app.post('/api/submit-exam', async (req, res) => {
             success: true,
             id: entry._id,
             attemptedCount: entry.attemptedCount,
+            unansweredCount: entry.unansweredCount,
             correctCount: entry.correctCount,
-            wrongCount: entry.wrongCount,
-            unansweredCount: entry.unansweredCount
+            wrongCount: entry.wrongCount
         });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
