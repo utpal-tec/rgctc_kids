@@ -36,7 +36,7 @@ const registrationSchema = new mongoose.Schema({
 });
 const Registration = mongoose.model('Registration', registrationSchema);
 
-// 2. Exam Attempt / Result Schema (Started + Completed)
+// 2. Exam Attempt / Result Schema (Started + Resume + Timer + Correct/Wrong)
 const examAttemptSchema = new mongoose.Schema({
     regNo: { type: String, default: '' },
     name: { type: String, required: true },
@@ -46,7 +46,16 @@ const examAttemptSchema = new mongoose.Schema({
     status: { type: String, enum: ['Started', 'Completed'], default: 'Started' },
     score: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
+    attemptedCount: { type: Number, default: 0 },
+    correctCount: { type: Number, default: 0 },
+    wrongCount: { type: Number, default: 0 },
+    unansweredCount: { type: Number, default: 0 },
+    durationSeconds: { type: Number, default: 3600 },
+    remainingSeconds: { type: Number, default: 3600 },
+    questionOrder: [{ type: Number }],
+    answers: { type: Map, of: Number, default: {} },
     startedAt: { type: Date, default: Date.now },
+    lastSyncedAt: { type: Date, default: Date.now },
     submittedAt: { type: Date, default: null }
 });
 const ExamAttempt = mongoose.model('ExamAttempt', examAttemptSchema);
@@ -86,6 +95,47 @@ async function generateUniqueRegNo() {
         if (!exists) return regNo;
     }
     return `RGCTC-${year}-${Date.now().toString().slice(-6)}`;
+}
+
+// Deterministic shuffle: একই candidateSeed-এর জন্য সবসময় একই order, ভিন্ন আইডিতে ভিন্ন order
+function buildShuffledIndices(totalCount, candidateSeed) {
+    const indices = Array.from({ length: totalCount }, (_, i) => i);
+    const hash = crypto.createHash('sha256').update(String(candidateSeed)).digest();
+    let seed = hash.readUInt32BE(0);
+
+    function nextRand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+    }
+
+    for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(nextRand() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices;
+}
+
+function buildCandidateSeed(normalizedSection, regNo, name, meta, courseOrModule) {
+    if (normalizedSection === 'Course') {
+        return `Course:${(regNo || '').trim().toUpperCase()}:${(courseOrModule || '').trim()}`;
+    }
+    return `Kids:${(name || '').trim().toLowerCase()}:${(meta || '').trim().toLowerCase()}:${(courseOrModule || '').trim()}`;
+}
+
+function findActiveAttemptFilter(normalizedSection, regNo, name, meta, courseOrModule) {
+    if (normalizedSection === 'Course' && regNo) {
+        return {
+            section: 'Course',
+            regNo: new RegExp(`^${escapeRegex(regNo.trim())}$`, 'i'),
+            courseOrModule: courseOrModule || 'General'
+        };
+    }
+    return {
+        section: 'Kids',
+        name: new RegExp(`^${escapeRegex((name || '').trim())}$`, 'i'),
+        meta: new RegExp(`^${escapeRegex((meta || '').trim())}$`, 'i'),
+        courseOrModule: courseOrModule || 'General'
+    };
 }
 
 // ---------------- REGISTRATION & LOGIN ----------------
@@ -271,25 +321,121 @@ app.get('/api/kids-login', async (req, res) => {
     }
 });
 
-// ---------------- EXAM START & SUBMISSION ----------------
+// ---------------- EXAM START, SYNC & SUBMISSION ----------------
 
 app.post('/api/start-exam', async (req, res) => {
     try {
-        const { regNo, name, meta, section, courseOrModule, total } = req.body;
+        const { regNo, name, meta, section, courseOrModule, total, durationSeconds } = req.body;
         const normalizedSection = section === 'Kids' ? 'Kids' : 'Course';
+        const totalQuestions = Number(total) || 0;
+        const durationSec = Math.max(60, Number(durationSeconds) || 3600);
+        const filter = findActiveAttemptFilter(normalizedSection, regNo, name, meta, courseOrModule);
 
-        const attempt = await ExamAttempt.create({
-            regNo: regNo || '',
-            name: (name || '').trim(),
-            meta: meta || '',
-            section: normalizedSection,
-            courseOrModule: courseOrModule || 'General',
-            status: 'Started',
-            score: 0,
-            total: Number(total) || 0,
-            startedAt: new Date()
+        const existingCompleted = await ExamAttempt.findOne({ ...filter, status: 'Completed' });
+        if (existingCompleted) {
+            return res.status(403).json({
+                success: false,
+                message: 'Exam already submitted for this session.'
+            });
+        }
+
+        let attempt = await ExamAttempt.findOne({ ...filter, status: 'Started' }).sort({ startedAt: -1 });
+
+        if (attempt) {
+            const elapsed = Math.floor((Date.now() - new Date(attempt.lastSyncedAt || attempt.startedAt).getTime()) / 1000);
+            const updatedRemaining = Math.max(0, (attempt.remainingSeconds ?? durationSec) - Math.max(0, elapsed));
+            attempt.remainingSeconds = updatedRemaining;
+            attempt.lastSyncedAt = new Date();
+            if (!attempt.questionOrder || attempt.questionOrder.length === 0) {
+                const seed = buildCandidateSeed(normalizedSection, regNo, name, meta, courseOrModule);
+                attempt.questionOrder = buildShuffledIndices(totalQuestions, seed);
+            }
+            await attempt.save();
+        } else {
+            const seed = buildCandidateSeed(normalizedSection, regNo, name, meta, courseOrModule);
+            const questionOrder = buildShuffledIndices(totalQuestions, seed);
+            attempt = await ExamAttempt.create({
+                regNo: regNo || '',
+                name: (name || '').trim(),
+                meta: meta || '',
+                section: normalizedSection,
+                courseOrModule: courseOrModule || 'General',
+                status: 'Started',
+                score: 0,
+                total: totalQuestions,
+                attemptedCount: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                unansweredCount: totalQuestions,
+                durationSeconds: durationSec,
+                remainingSeconds: durationSec,
+                questionOrder,
+                answers: {},
+                startedAt: new Date(),
+                lastSyncedAt: new Date()
+            });
+        }
+
+        res.json({
+            success: true,
+            resumed: Boolean(attempt.submittedAt === null && attempt.attemptedCount > 0),
+            attemptId: attempt._id,
+            remainingSeconds: attempt.remainingSeconds,
+            questionOrder: attempt.questionOrder,
+            answers: Object.fromEntries(attempt.answers || [])
         });
-        res.json({ success: true, attemptId: attempt._id });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// Auto-save answers & remaining timer during exam
+app.post('/api/sync-exam', async (req, res) => {
+    try {
+        const { attemptId, answers, remainingSeconds, total } = req.body;
+        if (!attemptId) {
+            return res.status(400).json({ success: false, message: 'attemptId is required' });
+        }
+
+        const attempt = await ExamAttempt.findById(attemptId);
+        if (!attempt) {
+            return res.status(404).json({ success: false, message: 'Exam attempt not found' });
+        }
+        if (attempt.status === 'Completed') {
+            return res.json({ success: true, status: 'Completed', remainingSeconds: 0 });
+        }
+
+        const merged = new Map(attempt.answers || []);
+        if (answers && typeof answers === 'object') {
+            for (const [qIdx, optIdx] of Object.entries(answers)) {
+                if (optIdx !== null && optIdx !== undefined && optIdx !== '') {
+                    merged.set(String(qIdx), Number(optIdx));
+                }
+            }
+        }
+
+        attempt.answers = merged;
+        attempt.attemptedCount = merged.size;
+        const totalQuestions = Number(total) || attempt.total || 0;
+        if (totalQuestions > 0) {
+            attempt.total = totalQuestions;
+            attempt.unansweredCount = Math.max(0, totalQuestions - merged.size);
+        }
+
+        if (typeof remainingSeconds === 'number' && !Number.isNaN(remainingSeconds)) {
+            attempt.remainingSeconds = Math.max(
+                0,
+                Math.min(attempt.remainingSeconds ?? remainingSeconds, Math.floor(remainingSeconds))
+            );
+        }
+        attempt.lastSyncedAt = new Date();
+        await attempt.save();
+
+        res.json({
+            success: true,
+            remainingSeconds: attempt.remainingSeconds,
+            attemptedCount: attempt.attemptedCount
+        });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
@@ -297,23 +443,71 @@ app.post('/api/start-exam', async (req, res) => {
 
 app.post('/api/submit-exam', async (req, res) => {
     try {
-        const { attemptId, regNo, name, meta, section, courseOrModule, score, total } = req.body;
-        const normalizedSection = section === 'Kids' ? 'Kids' : 'Course';
+        const {
+            attemptId,
+            regNo,
+            name,
+            meta,
+            section,
+            courseOrModule,
+            score,
+            total,
+            correctCount,
+            wrongCount,
+            answers
+        } = req.body;
 
-        if (attemptId) {
-            const updated = await ExamAttempt.findByIdAndUpdate(
-                attemptId,
-                {
-                    status: 'Completed',
-                    score: Number(score) || 0,
-                    total: Number(total) || 0,
-                    submittedAt: new Date()
-                },
-                { new: true }
-            );
-            if (updated) {
-                return res.json({ success: true, id: updated._id });
+        const normalizedSection = section === 'Kids' ? 'Kids' : 'Course';
+        const totalQuestions = Number(total) || 0;
+
+        let mergedAnswers = {};
+        let attempt = attemptId ? await ExamAttempt.findById(attemptId) : null;
+        if (attempt && attempt.answers) {
+            mergedAnswers = Object.fromEntries(attempt.answers);
+        }
+        if (answers && typeof answers === 'object') {
+            for (const [k, v] of Object.entries(answers)) {
+                if (v !== null && v !== undefined && v !== '') {
+                    mergedAnswers[String(k)] = Number(v);
+                }
             }
+        }
+
+        const attemptedCount = Object.keys(mergedAnswers).length;
+        const finalCorrect =
+            typeof correctCount === 'number' && !Number.isNaN(correctCount)
+                ? Math.max(0, Math.floor(correctCount))
+                : Math.max(0, Number(score) || 0);
+        const finalWrong =
+            typeof wrongCount === 'number' && !Number.isNaN(wrongCount)
+                ? Math.max(0, Math.floor(wrongCount))
+                : Math.max(0, attemptedCount - finalCorrect);
+        const finalUnanswered = Math.max(0, totalQuestions - attemptedCount);
+        const finalScore = typeof score === 'number' && !Number.isNaN(score) ? Number(score) : finalCorrect;
+
+        const payload = {
+            status: 'Completed',
+            score: finalScore,
+            total: totalQuestions,
+            attemptedCount,
+            correctCount: finalCorrect,
+            wrongCount: finalWrong,
+            unansweredCount: finalUnanswered,
+            remainingSeconds: 0,
+            answers: new Map(Object.entries(mergedAnswers)),
+            submittedAt: new Date()
+        };
+
+        if (attempt) {
+            const updated = await ExamAttempt.findByIdAndUpdate(attempt._id, payload, { new: true });
+            return res.json({
+                success: true,
+                id: updated._id,
+                attemptedCount: updated.attemptedCount,
+                correctCount: updated.correctCount,
+                wrongCount: updated.wrongCount,
+                unansweredCount: updated.unansweredCount
+            });
         }
 
         const entry = await ExamAttempt.create({
@@ -322,12 +516,17 @@ app.post('/api/submit-exam', async (req, res) => {
             meta: meta || '',
             section: normalizedSection,
             courseOrModule: courseOrModule || 'General',
-            status: 'Completed',
-            score: Number(score) || 0,
-            total: Number(total) || 0,
-            submittedAt: new Date()
+            ...payload
         });
-        res.json({ success: true, id: entry._id });
+
+        res.json({
+            success: true,
+            id: entry._id,
+            attemptedCount: entry.attemptedCount,
+            correctCount: entry.correctCount,
+            wrongCount: entry.wrongCount,
+            unansweredCount: entry.unansweredCount
+        });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }

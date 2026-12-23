@@ -3,6 +3,7 @@ const ADMIN_TOKEN_KEY = 'rgctc_admin_token';
 
 let pendingExamCandidate = null;
 let pendingPopupRegNo = '';
+let lastSyncTime = 0;
 
 let currentExam = {
     attemptId: '',
@@ -15,7 +16,8 @@ let currentExam = {
     answers: {},
     currentIndex: 0,
     timerInterval: null,
-    remainingSeconds: 0
+    remainingSeconds: 0,
+    isSubmitting: false
 };
 
 function getAdminToken() {
@@ -338,8 +340,32 @@ async function launchExamFromRules() {
     }
 }
 
+function applyQuestionOrder(questions, questionOrder) {
+    const indexed = questions.map((q, origIdx) => ({ ...q, origIdx }));
+    if (!Array.isArray(questionOrder) || questionOrder.length !== questions.length) {
+        return indexed;
+    }
+    const used = new Set();
+    const ordered = [];
+    for (const idx of questionOrder) {
+        if (Number.isInteger(idx) && idx >= 0 && idx < indexed.length && !used.has(idx)) {
+            used.add(idx);
+            ordered.push(indexed[idx]);
+        }
+    }
+    indexed.forEach(item => {
+        if (!used.has(item.origIdx)) ordered.push(item);
+    });
+    return ordered;
+}
+
 async function beginExamSession({ regNo, name, meta, section, courseOrModule, questions, minutes }) {
+    const durationSeconds = (minutes || 60) * 60;
     let attemptId = '';
+    let remainingSeconds = durationSeconds;
+    let questionOrder = [];
+    let savedAnswers = {};
+
     try {
         const res = await fetch('/api/start-exam', {
             method: 'POST',
@@ -350,12 +376,33 @@ async function beginExamSession({ regNo, name, meta, section, courseOrModule, qu
                 meta,
                 section,
                 courseOrModule,
-                total: questions.length
+                total: questions.length,
+                durationSeconds
             })
         });
         const data = await res.json();
-        if (res.ok && data.success) attemptId = data.attemptId;
+        if (res.status === 403) {
+            alert(data.message || 'Exam already submitted for this session.');
+            showSection('home');
+            return;
+        }
+        if (res.ok && data.success) {
+            attemptId = data.attemptId;
+            if (typeof data.remainingSeconds === 'number') {
+                remainingSeconds = data.remainingSeconds;
+            }
+            if (Array.isArray(data.questionOrder)) {
+                questionOrder = data.questionOrder;
+            }
+            if (data.answers && typeof data.answers === 'object') {
+                Object.entries(data.answers).forEach(([k, v]) => {
+                    savedAnswers[Number(k)] = Number(v);
+                });
+            }
+        }
     } catch (e) { }
+
+    const orderedQuestions = applyQuestionOrder(questions, questionOrder);
 
     currentExam = {
         attemptId,
@@ -364,24 +411,55 @@ async function beginExamSession({ regNo, name, meta, section, courseOrModule, qu
         meta,
         section,
         courseOrModule,
-        questions,
-        answers: {},
+        questions: orderedQuestions,
+        answers: savedAnswers,
         currentIndex: 0,
-        remainingSeconds: minutes * 60,
-        timerInterval: null
+        timerInterval: null,
+        remainingSeconds,
+        isSubmitting: false
     };
 
     document.getElementById('exam-title').textContent = `${courseOrModule} CBT Examination`;
     document.getElementById('exam-student-info').textContent = `${name} (${meta})`;
     showSection('exam-screen');
+    updateTimerDisplay();
     renderQuestion();
     renderPalette();
     startTimer();
 }
 
+function updateTimerDisplay() {
+    const el = document.getElementById('exam-timer');
+    if (!el) return;
+    const sec = Math.max(0, currentExam.remainingSeconds);
+    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    el.textContent = `${h}:${m}:${s}`;
+}
+
+async function syncExamProgress(force = false) {
+    if (!currentExam.attemptId || currentExam.isSubmitting) return;
+    const now = Date.now();
+    if (!force && now - lastSyncTime < 2500) return;
+    lastSyncTime = now;
+
+    try {
+        await fetch('/api/sync-exam', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                attemptId: currentExam.attemptId,
+                answers: currentExam.answers,
+                remainingSeconds: currentExam.remainingSeconds,
+                total: currentExam.questions.length
+            })
+        });
+    } catch (e) { }
+}
+
 function startTimer() {
     clearInterval(currentExam.timerInterval);
-    const el = document.getElementById('exam-timer');
     currentExam.timerInterval = setInterval(() => {
         if (currentExam.remainingSeconds <= 0) {
             clearInterval(currentExam.timerInterval);
@@ -389,12 +467,26 @@ function startTimer() {
             return;
         }
         currentExam.remainingSeconds--;
-        const h = String(Math.floor(currentExam.remainingSeconds / 3600)).padStart(2, '0');
-        const m = String(Math.floor((currentExam.remainingSeconds % 3600) / 60)).padStart(2, '0');
-        const s = String(currentExam.remainingSeconds % 60).padStart(2, '0');
-        el.textContent = `${h}:${m}:${s}`;
+        updateTimerDisplay();
+
+        if (currentExam.remainingSeconds % 10 === 0) {
+            syncExamProgress(true);
+        }
     }, 1000);
 }
+
+window.addEventListener('beforeunload', () => {
+    if (!currentExam.attemptId || currentExam.isSubmitting) return;
+    const payload = JSON.stringify({
+        attemptId: currentExam.attemptId,
+        answers: currentExam.answers,
+        remainingSeconds: currentExam.remainingSeconds,
+        total: currentExam.questions.length
+    });
+    if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/sync-exam', new Blob([payload], { type: 'application/json' }));
+    }
+});
 
 function renderQuestion() {
     const q = currentExam.questions[currentExam.currentIndex];
@@ -405,6 +497,7 @@ function renderQuestion() {
         document.getElementById('q-options').innerHTML = '';
         return;
     }
+    const key = q.origIdx;
     document.getElementById('q-number').textContent = `Question ${currentExam.currentIndex + 1} of ${currentExam.questions.length}`;
     document.getElementById('q-topic').textContent = q.topic || '';
     document.getElementById('q-text').textContent = q.q;
@@ -414,7 +507,7 @@ function renderQuestion() {
         .map(
             (opt, idx) => `
     <label class="option-item">
-      <input type="radio" name="ans" value="${idx}" ${currentExam.answers[currentExam.currentIndex] === idx ? 'checked' : ''} onchange="saveAnswer(${idx})" />
+      <input type="radio" name="ans" value="${idx}" ${currentExam.answers[key] === idx ? 'checked' : ''} onchange="saveAnswer(${idx})" />
       <span>${opt}</span>
     </label>
   `
@@ -424,13 +517,19 @@ function renderQuestion() {
 }
 
 function saveAnswer(idx) {
-    currentExam.answers[currentExam.currentIndex] = idx;
+    const q = currentExam.questions[currentExam.currentIndex];
+    if (!q) return;
+    currentExam.answers[q.origIdx] = idx;
     renderPalette();
+    syncExamProgress(true);
 }
 
 function clearResponse() {
-    delete currentExam.answers[currentExam.currentIndex];
+    const q = currentExam.questions[currentExam.currentIndex];
+    if (!q) return;
+    delete currentExam.answers[q.origIdx];
     renderQuestion();
+    syncExamProgress(true);
 }
 
 function prevQuestion() {
@@ -450,9 +549,9 @@ function nextQuestion() {
 function renderPalette() {
     const grid = document.getElementById('palette-grid');
     grid.innerHTML = currentExam.questions
-        .map((_, i) => {
+        .map((q, i) => {
             let cls = 'p-btn';
-            if (currentExam.answers[i] !== undefined) cls += ' answered';
+            if (currentExam.answers[q.origIdx] !== undefined) cls += ' answered';
             if (i === currentExam.currentIndex) cls += ' current';
             return `<button class="${cls}" onclick="currentExam.currentIndex=${i};renderQuestion()">${i + 1}</button>`;
         })
@@ -475,12 +574,23 @@ function closeSubmitModal() {
 }
 
 async function confirmFinalSubmit() {
+    if (currentExam.isSubmitting) return;
+    currentExam.isSubmitting = true;
     closeSubmitModal();
     clearInterval(currentExam.timerInterval);
 
-    let score = 0;
-    currentExam.questions.forEach((q, i) => {
-        if (currentExam.answers[i] === q.ans) score++;
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    currentExam.questions.forEach(q => {
+        const selected = currentExam.answers[q.origIdx];
+        if (selected !== undefined && selected !== null) {
+            if (Number(selected) === Number(q.ans)) {
+                correctCount++;
+            } else {
+                wrongCount++;
+            }
+        }
     });
 
     await fetch('/api/submit-exam', {
@@ -493,8 +603,11 @@ async function confirmFinalSubmit() {
             meta: currentExam.meta,
             section: currentExam.section,
             courseOrModule: currentExam.courseOrModule,
-            score,
-            total: currentExam.questions.length
+            score: correctCount,
+            total: currentExam.questions.length,
+            correctCount,
+            wrongCount,
+            answers: currentExam.answers
         })
     });
 
@@ -534,6 +647,27 @@ function adminLogout() {
     showSection('home');
 }
 
+function renderExamRow(e, idField) {
+    const isDone = e.status === 'Completed';
+    const correctDisplay = isDone ? `<span style="color:#16a34a;font-weight:700;">${e.correctCount ?? e.score ?? 0}</span>` : '-';
+    const wrongDisplay = isDone ? `<span style="color:#dc2626;font-weight:700;">${e.wrongCount ?? 0}</span>` : '-';
+    const scoreDisplay = isDone ? `<strong>${e.score} / ${e.total}</strong>` : '-';
+
+    return `
+      <tr>
+        <td><strong>${e[idField] || e.meta || '-'}</strong></td>
+        <td>${e.name}</td>
+        <td>${e.courseOrModule}</td>
+        <td><span class="status-pill ${isDone ? 'done' : 'started'}">${e.status}</span></td>
+        <td>${scoreDisplay}</td>
+        <td>${correctDisplay}</td>
+        <td>${wrongDisplay}</td>
+        <td>${new Date(e.submittedAt || e.startedAt).toLocaleString()}</td>
+        <td><button class="btn-danger" onclick="deleteExamAttempt('${e._id}')">Delete</button></td>
+      </tr>
+    `;
+}
+
 async function loadAdminDashboardData() {
     const res = await fetch('/api/admin/dashboard-data', {
         headers: getAdminHeaders()
@@ -563,22 +697,8 @@ async function loadAdminDashboardData() {
         : emptyRow(6);
 
     document.getElementById('admin-course-exams-body').innerHTML = (data.courseExams || []).length
-        ? data.courseExams
-            .map(
-                e => `
-      <tr>
-        <td><strong>${e.regNo || e.meta || '-'}</strong></td>
-        <td>${e.name}</td>
-        <td>${e.courseOrModule}</td>
-        <td><span class="status-pill ${e.status === 'Completed' ? 'done' : 'started'}">${e.status}</span></td>
-        <td>${e.status === 'Completed' ? `<strong>${e.score} / ${e.total}</strong>` : '-'}</td>
-        <td>${new Date(e.submittedAt || e.startedAt).toLocaleString()}</td>
-        <td><button class="btn-danger" onclick="deleteExamAttempt('${e._id}')">Delete</button></td>
-      </tr>
-    `
-            )
-            .join('')
-        : emptyRow(7);
+        ? data.courseExams.map(e => renderExamRow(e, 'regNo')).join('')
+        : emptyRow(9);
 
     document.getElementById('admin-kids-reg-body').innerHTML = (data.kidsRegistrations || []).length
         ? data.kidsRegistrations
@@ -597,22 +717,8 @@ async function loadAdminDashboardData() {
         : emptyRow(5);
 
     document.getElementById('admin-kids-exams-body').innerHTML = (data.kidsExams || []).length
-        ? data.kidsExams
-            .map(
-                e => `
-      <tr>
-        <td><strong>${e.meta || '-'}</strong></td>
-        <td>${e.name}</td>
-        <td>${e.courseOrModule}</td>
-        <td><span class="status-pill ${e.status === 'Completed' ? 'done' : 'started'}">${e.status}</span></td>
-        <td>${e.status === 'Completed' ? `<strong>${e.score} / ${e.total}</strong>` : '-'}</td>
-        <td>${new Date(e.submittedAt || e.startedAt).toLocaleString()}</td>
-        <td><button class="btn-danger" onclick="deleteExamAttempt('${e._id}')">Delete</button></td>
-      </tr>
-    `
-            )
-            .join('')
-        : emptyRow(7);
+        ? data.kidsExams.map(e => renderExamRow(e, 'meta')).join('')
+        : emptyRow(9);
 }
 
 async function deleteRegistration(id) {
